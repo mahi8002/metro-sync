@@ -1,10 +1,16 @@
 import uvicorn
 import pyrebase
+import os
 from fastapi import FastAPI
 from models import SignUpSchema, LoginSchema
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import HTTPException
 from fastapi.requests import Request
+from dotenv import load_dotenv
+
+load_dotenv()
+
+FIREBASE_API_KEY = os.getenv("/Users/haala/metro-sync/nyc-transit/nyc-transit-backend/.env")
 
 app = FastAPI(
     description="NYC Transit Backend API and firebase authentication ",
@@ -21,7 +27,7 @@ if not firebase_admin._apps:
 
 
 firebaseConfig = {
-    "apiKey": "AIzaSyAAWouHVY36lkofaQBlBdQSSR-PSj6JaZE",
+    "apiKey": FIREBASE_API_KEY,
     "authDomain": "metro-sync-f6659.firebaseapp.com",
     "projectId": "metro-sync-f6659",
     "storageBucket": "metro-sync-f6659.firebasestorage.app",
