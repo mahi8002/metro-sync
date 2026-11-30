@@ -1704,6 +1704,406 @@
       }
     };
 
+    // Station guide texts (every language needs every key).
+    const GUIDE_TRANSLATIONS = {
+      "en": {
+        guideTitle: "Station guide",
+        guideRole_origin: "Start",
+        guideRole_transfer: "Transfer",
+        guideRole_destination: "Destination",
+        guideLoading: "Loading station guide...",
+        guideUnavailable: "Unavailable right now.",
+        guideStale: "Updated {minutes} min ago",
+        guideAlerts: "Station alerts",
+        guideNoAlerts: "No station alerts now or in the next 24 hours.",
+        guideActive: "Now",
+        guideUpcoming: "Upcoming",
+        guideDirectionOnly: "Only toward {direction}",
+        guideUntil: "until {time}",
+        guideFrom: "from {time}",
+        guideMore: "More",
+        guideAlertCount: "Alerts: {count}",
+        guideOutCount: "Out of service: {count}",
+        guideArrivals: "Next trains",
+        guideNoArrivals: "No live arrivals reported.",
+        guideToward: "to {station}",
+        guideDue: "Due",
+        guideEquipment: "Elevators & escalators",
+        guideElevator: "Elevator",
+        guideEscalator: "Escalator",
+        guideNoEquipment: "No elevators or escalators listed.",
+        guideWorking: "{count} of {total} in service",
+        guideOut: "Out of service",
+        guideBackup: "another elevator gives the same access",
+        guideReturn: "expected back {time}",
+        guidePlanned: "Planned outage: {from} – {to}",
+        guideShowWorking: "In service",
+        guideTransfers: "Transfers",
+        guideNoTransfers: "No transfers to other stations.",
+        guideTransferMinutes: "about {minutes} min",
+        guideTransferUnderOne: "under 1 min",
+        guideTransferUnknown: "same complex, time not published",
+        guideTransferOutside: "outside this station complex",
+        guideTransferNote: "Minimum transfer times from the MTA, not walking distances.",
+        guideEntrances: "Street entrances",
+        guideNoEntrances: "No entrances listed.",
+        guideUseLocation: "Sort by distance from me",
+        guideLocationFailed: "Your location is not available.",
+        guideStepFreeYes: "Step-free",
+        guideStepFreeCheck: "Check elevator status",
+        guideExitOnly: "Exit only",
+        guideEntryOnly: "Entry only",
+        guideNoStepFree: "No step-free street entrance is listed separately; check the elevators above.",
+        guideShowAll: "Show all ({count})",
+        guideEntranceNote: "Entrance data does not show temporary closures; check the alerts above.",
+        guideType_Stair: "Stairs",
+        guideType_Elevator: "Elevator",
+        guideType_Escalator: "Escalator",
+        guideType_Ramp: "Ramp",
+        guideType_Station_House: "Station house",
+        guideType_Easement___Street: "Through a building",
+        guideType_Easement___Passage: "Through a passage",
+        guideSide_N: "north side",
+        guideSide_NE: "northeast side",
+        guideSide_E: "east side",
+        guideSide_SE: "southeast side",
+        guideSide_S: "south side",
+        guideSide_SW: "southwest side",
+        guideSide_W: "west side",
+        guideSide_NW: "northwest side"
+      },
+      "es": {
+        guideTitle: "Guía de la estación",
+        guideRole_origin: "Salida",
+        guideRole_transfer: "Transbordo",
+        guideRole_destination: "Destino",
+        guideLoading: "Cargando la guía de la estación...",
+        guideUnavailable: "No disponible en este momento.",
+        guideStale: "Actualizado hace {minutes} min",
+        guideAlerts: "Avisos de la estación",
+        guideNoAlerts: "Sin avisos ahora ni en las próximas 24 horas.",
+        guideActive: "Ahora",
+        guideUpcoming: "Próximo",
+        guideDirectionOnly: "Solo hacia {direction}",
+        guideUntil: "hasta {time}",
+        guideFrom: "desde {time}",
+        guideMore: "Más",
+        guideAlertCount: "Avisos: {count}",
+        guideOutCount: "Fuera de servicio: {count}",
+        guideArrivals: "Próximos trenes",
+        guideNoArrivals: "Sin llegadas en vivo.",
+        guideToward: "a {station}",
+        guideDue: "Llegando",
+        guideEquipment: "Ascensores y escaleras mecánicas",
+        guideElevator: "Ascensor",
+        guideEscalator: "Escalera mecánica",
+        guideNoEquipment: "No hay ascensores ni escaleras mecánicas registrados.",
+        guideWorking: "{count} de {total} en servicio",
+        guideOut: "Fuera de servicio",
+        guideBackup: "otro ascensor da el mismo acceso",
+        guideReturn: "regreso previsto {time}",
+        guidePlanned: "Parada planificada: {from} – {to}",
+        guideShowWorking: "En servicio",
+        guideTransfers: "Transbordos",
+        guideNoTransfers: "Sin transbordos a otras estaciones.",
+        guideTransferMinutes: "unos {minutes} min",
+        guideTransferUnderOne: "menos de 1 min",
+        guideTransferUnknown: "mismo complejo, tiempo no publicado",
+        guideTransferOutside: "fuera de este complejo",
+        guideTransferNote: "Tiempos mínimos de transbordo de la MTA, no distancias a pie.",
+        guideEntrances: "Entradas desde la calle",
+        guideNoEntrances: "No hay entradas registradas.",
+        guideUseLocation: "Ordenar por distancia",
+        guideLocationFailed: "Tu ubicación no está disponible.",
+        guideStepFreeYes: "Sin escalones",
+        guideStepFreeCheck: "Consulta el estado del ascensor",
+        guideExitOnly: "Solo salida",
+        guideEntryOnly: "Solo entrada",
+        guideNoStepFree: "No hay entradas sin escalones registradas por separado; consulta los ascensores de arriba.",
+        guideShowAll: "Mostrar todas ({count})",
+        guideEntranceNote: "Los datos no muestran cierres temporales; consulta los avisos de arriba.",
+        guideType_Stair: "Escaleras",
+        guideType_Elevator: "Ascensor",
+        guideType_Escalator: "Escalera mecánica",
+        guideType_Ramp: "Rampa",
+        guideType_Station_House: "Edificio de la estación",
+        guideType_Easement___Street: "Por un edificio",
+        guideType_Easement___Passage: "Por un pasaje",
+        guideSide_N: "lado norte",
+        guideSide_NE: "lado noreste",
+        guideSide_E: "lado este",
+        guideSide_SE: "lado sureste",
+        guideSide_S: "lado sur",
+        guideSide_SW: "lado suroeste",
+        guideSide_W: "lado oeste",
+        guideSide_NW: "lado noroeste"
+      },
+      "zh-CN": {
+        guideTitle: "站内指南",
+        guideRole_origin: "起点",
+        guideRole_transfer: "换乘",
+        guideRole_destination: "终点",
+        guideLoading: "正在加载站内指南...",
+        guideUnavailable: "暂时无法获取。",
+        guideStale: "更新于 {minutes} 分钟前",
+        guideAlerts: "本站告警",
+        guideNoAlerts: "当前及未来 24 小时内没有本站告警。",
+        guideActive: "当前",
+        guideUpcoming: "即将",
+        guideDirectionOnly: "仅影响开往 {direction} 方向",
+        guideUntil: "至 {time}",
+        guideFrom: "{time} 起",
+        guideMore: "详情",
+        guideAlertCount: "告警：{count}",
+        guideOutCount: "停用：{count}",
+        guideArrivals: "下一班车",
+        guideNoArrivals: "暂无实时到站信息。",
+        guideToward: "开往 {station}",
+        guideDue: "即将进站",
+        guideEquipment: "电梯与扶梯",
+        guideElevator: "电梯",
+        guideEscalator: "扶梯",
+        guideNoEquipment: "没有登记的电梯或扶梯。",
+        guideWorking: "{total} 部中 {count} 部正常",
+        guideOut: "停用",
+        guideBackup: "有其他电梯可替代",
+        guideReturn: "预计恢复 {time}",
+        guidePlanned: "计划停用：{from} – {to}",
+        guideShowWorking: "正常运行",
+        guideTransfers: "站内换乘",
+        guideNoTransfers: "没有可换乘的其他车站。",
+        guideTransferMinutes: "约 {minutes} 分钟",
+        guideTransferUnderOne: "不到 1 分钟",
+        guideTransferUnknown: "同一枢纽，换乘时间未知",
+        guideTransferOutside: "在本枢纽之外",
+        guideTransferNote: "MTA 公布的最小换乘时间，不是实际步行距离。",
+        guideEntrances: "街道出入口",
+        guideNoEntrances: "没有登记的出入口。",
+        guideUseLocation: "按离我的距离排序",
+        guideLocationFailed: "无法获取你的位置。",
+        guideStepFreeYes: "无障碍",
+        guideStepFreeCheck: "请查看电梯状态",
+        guideExitOnly: "仅出站",
+        guideEntryOnly: "仅进站",
+        guideNoStepFree: "没有单独登记的无障碍出入口，请参考上方电梯。",
+        guideShowAll: "显示全部（{count}）",
+        guideEntranceNote: "出入口数据不含临时关闭信息，请参考上方告警。",
+        guideType_Stair: "楼梯",
+        guideType_Elevator: "电梯",
+        guideType_Escalator: "扶梯",
+        guideType_Ramp: "坡道",
+        guideType_Station_House: "站房",
+        guideType_Easement___Street: "经建筑物",
+        guideType_Easement___Passage: "经通道",
+        guideSide_N: "北侧",
+        guideSide_NE: "东北侧",
+        guideSide_E: "东侧",
+        guideSide_SE: "东南侧",
+        guideSide_S: "南侧",
+        guideSide_SW: "西南侧",
+        guideSide_W: "西侧",
+        guideSide_NW: "西北侧"
+      },
+      "zh-TW": {
+        guideTitle: "站內指南",
+        guideRole_origin: "起點",
+        guideRole_transfer: "轉乘",
+        guideRole_destination: "終點",
+        guideLoading: "正在載入站內指南...",
+        guideUnavailable: "暫時無法取得。",
+        guideStale: "更新於 {minutes} 分鐘前",
+        guideAlerts: "本站警示",
+        guideNoAlerts: "目前及未來 24 小時內沒有本站警示。",
+        guideActive: "目前",
+        guideUpcoming: "即將",
+        guideDirectionOnly: "僅影響開往 {direction} 方向",
+        guideUntil: "至 {time}",
+        guideFrom: "{time} 起",
+        guideMore: "詳情",
+        guideAlertCount: "警示：{count}",
+        guideOutCount: "停用：{count}",
+        guideArrivals: "下一班車",
+        guideNoArrivals: "暫無即時到站資訊。",
+        guideToward: "開往 {station}",
+        guideDue: "即將進站",
+        guideEquipment: "電梯與電扶梯",
+        guideElevator: "電梯",
+        guideEscalator: "電扶梯",
+        guideNoEquipment: "沒有登記的電梯或電扶梯。",
+        guideWorking: "{total} 部中 {count} 部正常",
+        guideOut: "停用",
+        guideBackup: "有其他電梯可替代",
+        guideReturn: "預計恢復 {time}",
+        guidePlanned: "計畫停用：{from} – {to}",
+        guideShowWorking: "正常運作",
+        guideTransfers: "站內轉乘",
+        guideNoTransfers: "沒有可轉乘的其他車站。",
+        guideTransferMinutes: "約 {minutes} 分鐘",
+        guideTransferUnderOne: "不到 1 分鐘",
+        guideTransferUnknown: "同一樞紐，轉乘時間未知",
+        guideTransferOutside: "在本樞紐之外",
+        guideTransferNote: "MTA 公布的最短轉乘時間，不是實際步行距離。",
+        guideEntrances: "街道出入口",
+        guideNoEntrances: "沒有登記的出入口。",
+        guideUseLocation: "依與我的距離排序",
+        guideLocationFailed: "無法取得你的位置。",
+        guideStepFreeYes: "無障礙",
+        guideStepFreeCheck: "請查看電梯狀態",
+        guideExitOnly: "僅出站",
+        guideEntryOnly: "僅進站",
+        guideNoStepFree: "沒有單獨登記的無障礙出入口，請參考上方電梯。",
+        guideShowAll: "顯示全部（{count}）",
+        guideEntranceNote: "出入口資料不含臨時關閉資訊，請參考上方警示。",
+        guideType_Stair: "樓梯",
+        guideType_Elevator: "電梯",
+        guideType_Escalator: "電扶梯",
+        guideType_Ramp: "坡道",
+        guideType_Station_House: "站房",
+        guideType_Easement___Street: "經建築物",
+        guideType_Easement___Passage: "經通道",
+        guideSide_N: "北側",
+        guideSide_NE: "東北側",
+        guideSide_E: "東側",
+        guideSide_SE: "東南側",
+        guideSide_S: "南側",
+        guideSide_SW: "西南側",
+        guideSide_W: "西側",
+        guideSide_NW: "西北側"
+      },
+      "ru": {
+        guideTitle: "Путеводитель по станции",
+        guideRole_origin: "Начало",
+        guideRole_transfer: "Пересадка",
+        guideRole_destination: "Назначение",
+        guideLoading: "Загрузка данных о станции...",
+        guideUnavailable: "Сейчас недоступно.",
+        guideStale: "Обновлено {minutes} мин назад",
+        guideAlerts: "Оповещения станции",
+        guideNoAlerts: "Нет оповещений сейчас и в ближайшие 24 часа.",
+        guideActive: "Сейчас",
+        guideUpcoming: "Скоро",
+        guideDirectionOnly: "Только в сторону {direction}",
+        guideUntil: "до {time}",
+        guideFrom: "с {time}",
+        guideMore: "Подробнее",
+        guideAlertCount: "Оповещения: {count}",
+        guideOutCount: "Не работает: {count}",
+        guideArrivals: "Ближайшие поезда",
+        guideNoArrivals: "Нет данных о прибытии.",
+        guideToward: "до {station}",
+        guideDue: "Прибывает",
+        guideEquipment: "Лифты и эскалаторы",
+        guideElevator: "Лифт",
+        guideEscalator: "Эскалатор",
+        guideNoEquipment: "Лифты и эскалаторы не указаны.",
+        guideWorking: "Работает {count} из {total}",
+        guideOut: "Не работает",
+        guideBackup: "есть другой лифт с тем же доступом",
+        guideReturn: "ожидается {time}",
+        guidePlanned: "Плановое отключение: {from} – {to}",
+        guideShowWorking: "Работает",
+        guideTransfers: "Пересадки",
+        guideNoTransfers: "Нет пересадок на другие станции.",
+        guideTransferMinutes: "около {minutes} мин",
+        guideTransferUnderOne: "меньше 1 мин",
+        guideTransferUnknown: "тот же узел, время не опубликовано",
+        guideTransferOutside: "вне этого узла",
+        guideTransferNote: "Минимальное время пересадки по данным MTA, а не расстояние.",
+        guideEntrances: "Входы с улицы",
+        guideNoEntrances: "Входы не указаны.",
+        guideUseLocation: "Сортировать по расстоянию",
+        guideLocationFailed: "Местоположение недоступно.",
+        guideStepFreeYes: "Без ступеней",
+        guideStepFreeCheck: "Проверьте состояние лифта",
+        guideExitOnly: "Только выход",
+        guideEntryOnly: "Только вход",
+        guideNoStepFree: "Отдельных входов без ступеней не указано; см. лифты выше.",
+        guideShowAll: "Показать все ({count})",
+        guideEntranceNote: "Временные закрытия не учтены; см. оповещения выше.",
+        guideType_Stair: "Лестница",
+        guideType_Elevator: "Лифт",
+        guideType_Escalator: "Эскалатор",
+        guideType_Ramp: "Пандус",
+        guideType_Station_House: "Здание станции",
+        guideType_Easement___Street: "Через здание",
+        guideType_Easement___Passage: "Через переход",
+        guideSide_N: "северная сторона",
+        guideSide_NE: "северо-восточная сторона",
+        guideSide_E: "восточная сторона",
+        guideSide_SE: "юго-восточная сторона",
+        guideSide_S: "южная сторона",
+        guideSide_SW: "юго-западная сторона",
+        guideSide_W: "западная сторона",
+        guideSide_NW: "северо-западная сторона"
+      },
+      "ht": {
+        guideTitle: "Gid estasyon",
+        guideRole_origin: "Depa",
+        guideRole_transfer: "Koneksyon",
+        guideRole_destination: "Destinasyon",
+        guideLoading: "Ap chaje gid estasyon an...",
+        guideUnavailable: "Pa disponib kounye a.",
+        guideStale: "Mete ajou {minutes} min de sa",
+        guideAlerts: "Alèt estasyon an",
+        guideNoAlerts: "Pa gen alèt kounye a ni nan 24 è k ap vini yo.",
+        guideActive: "Kounye a",
+        guideUpcoming: "Talè",
+        guideDirectionOnly: "Sèlman nan direksyon {direction}",
+        guideUntil: "jiska {time}",
+        guideFrom: "apati {time}",
+        guideMore: "Plis",
+        guideAlertCount: "Alèt: {count}",
+        guideOutCount: "Pa mache: {count}",
+        guideArrivals: "Pwochen tren yo",
+        guideNoArrivals: "Pa gen arive an dirèk.",
+        guideToward: "pou {station}",
+        guideDue: "Ap rive",
+        guideEquipment: "Asansè ak eskalatè",
+        guideElevator: "Asansè",
+        guideEscalator: "Eskalatè",
+        guideNoEquipment: "Pa gen asansè oswa eskalatè nan lis la.",
+        guideWorking: "{count} sou {total} ap mache",
+        guideOut: "Pa mache",
+        guideBackup: "yon lòt asansè bay menm aksè a",
+        guideReturn: "ap tounen {time}",
+        guidePlanned: "Pann planifye: {from} – {to}",
+        guideShowWorking: "Ap mache",
+        guideTransfers: "Koneksyon",
+        guideNoTransfers: "Pa gen koneksyon ak lòt estasyon.",
+        guideTransferMinutes: "anviwon {minutes} min",
+        guideTransferUnderOne: "mwens pase 1 min",
+        guideTransferUnknown: "menm konplèks, tan pa pibliye",
+        guideTransferOutside: "deyò konplèks sa a",
+        guideTransferNote: "Tan koneksyon minimòm MTA, se pa distans mache.",
+        guideEntrances: "Antre nan lari",
+        guideNoEntrances: "Pa gen antre nan lis la.",
+        guideUseLocation: "Klase pa distans",
+        guideLocationFailed: "Kote ou ye a pa disponib.",
+        guideStepFreeYes: "San mach",
+        guideStepFreeCheck: "Verifye eta asansè a",
+        guideExitOnly: "Sòti sèlman",
+        guideEntryOnly: "Antre sèlman",
+        guideNoStepFree: "Pa gen antre san mach ki parèt apa; gade asansè ki anwo yo.",
+        guideShowAll: "Montre tout ({count})",
+        guideEntranceNote: "Done yo pa montre fèmti tanporè; gade alèt ki anwo yo.",
+        guideType_Stair: "Eskalye",
+        guideType_Elevator: "Asansè",
+        guideType_Escalator: "Eskalatè",
+        guideType_Ramp: "Ranp",
+        guideType_Station_House: "Kay estasyon",
+        guideType_Easement___Street: "Atravè yon bilding",
+        guideType_Easement___Passage: "Atravè yon pasaj",
+        guideSide_N: "bò nò",
+        guideSide_NE: "bò nòdès",
+        guideSide_E: "bò lès",
+        guideSide_SE: "bò sidès",
+        guideSide_S: "bò sid",
+        guideSide_SW: "bò sidwès",
+        guideSide_W: "bò lwès",
+        guideSide_NW: "bò nòdwès"
+      }
+    };
+
     const interpolate = (template, values = {}) =>
       String(template).replace(/\{(\w+)\}/g, (_, key) =>
         values[key] !== undefined ? values[key] : `{${key}}`
@@ -1767,6 +2167,199 @@
 
     const LEGACY_STATIONS = { CPS:'125', TSQ:'127', HUDSON:'726', PENN:'128', HERALD:'D17', GCT:'631', UNION:'635', WTC:'E01', FULTON:'229', BARC:'235' };
     const stationId = id => LEGACY_STATIONS[id] || id;
+
+    const guideTime = (seconds, lang) =>
+      new Intl.DateTimeFormat(lang, {
+        timeZone: 'America/New_York',
+        month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
+      }).format(new Date(seconds * 1000));
+    const metersBetween = (a, b) => {
+      const rad = Math.PI / 180;
+      const x = (b.lon - a.lon) * rad * Math.cos(((a.lat + b.lat) / 2) * rad);
+      return Math.round(6371000 * Math.hypot(x, (b.lat - a.lat) * rad));
+    };
+    const guideTypeLabel = (type, t) => {
+      const key = 'guideType_' + String(type).replace(/[^A-Za-z]/g, '_');
+      const text = t(key);
+      return text === key ? type : text;
+    };
+    const guideEntranceFlags = (entrance, t) => [
+      entrance.stepFree === 'yes' && t('guideStepFreeYes'),
+      entrance.stepFree === 'check' && t('guideStepFreeCheck'),
+      !entrance.entryAllowed && t('guideExitOnly'),
+      !entrance.exitAllowed && t('guideEntryOnly')
+    ].filter(Boolean);
+
+    const GuideSection = ({ title, block, t, children }) => (
+      <section className="space-y-1.5">
+        <h4 className="text-[11px] font-bold text-slate-300">{title}</h4>
+        {!block?.available
+          ? <p className="text-[11px] text-amber-300">{t('guideUnavailable')}</p>
+          : children}
+        {block?.available && block.ageSeconds > 300 && (
+          <p className="text-[10px] text-amber-300">{t('guideStale', { minutes: Math.round(block.ageSeconds / 60) })}</p>
+        )}
+      </section>
+    );
+
+    // One station of the selected route: alerts, next trains, elevators,
+    // transfers and street entrances from /api/v1/stations/:id/guide.
+    const StationGuideCard = ({ role, name, guide, accessibleOnly, location, onUseLocation, locationFailed, onFocusEntrance, lang, t }) => {
+      const [open, setOpen] = useState(false);
+      const [showAllEntrances, setShowAllEntrances] = useState(false);
+      const panelId = React.useId();
+      const data = guide?.data;
+      const activeAlerts = data?.alerts.available ? data.alerts.items.filter((a) => a.status === 'active') : [];
+      const down = data?.equipment.available ? data.equipment.items.filter((item) => item.down) : [];
+      const working = data?.equipment.available ? data.equipment.items.filter((item) => !item.down) : [];
+
+      const directionText = (alert) => {
+        if (!alert.direction || !alert.stationIds.includes(data.station.id)) return '';
+        const label = alert.direction === 'N' ? data.station.northLabel : data.station.southLabel;
+        return label ? t('guideDirectionOnly', { direction: label }) : '';
+      };
+
+      const entrances = useMemo(() => {
+        if (!data?.entrances.available) return [];
+        const rank = (e) => (e.stepFree === 'no' ? 1 : 0) + (e.entryAllowed ? 0 : 2);
+        return data.entrances.items
+          .filter((e) => !accessibleOnly || (e.stepFree !== 'no' && e.entryAllowed))
+          .map((e) => ({ ...e, distance: location ? metersBetween(location, e) : null }))
+          .sort((a, b) => location
+            ? a.distance - b.distance
+            : rank(a) - rank(b) || a.type.localeCompare(b.type));
+      }, [data, accessibleOnly, location]);
+
+      return (
+        <div className="rounded-xl border border-slate-800 bg-slate-950/60">
+          <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-controls={panelId}
+            className="w-full min-h-[44px] px-3 py-2 flex items-center gap-2 text-left text-xs">
+            <span className="text-[10px] font-bold uppercase text-blue-300 shrink-0">{t('guideRole_' + role)}</span>
+            <span className="font-bold text-white flex-1">{name}</span>
+            {activeAlerts.length > 0 && (
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-red-950 border border-red-800 text-red-200">{t('guideAlertCount', { count: activeAlerts.length })}</span>
+            )}
+            {down.length > 0 && (
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-950 border border-amber-800 text-amber-200">{t('guideOutCount', { count: down.length })}</span>
+            )}
+            <Icon name={open ? 'chevron-up' : 'chevron-down'} className="w-3.5 h-3.5" />
+          </button>
+          {open && (
+            <div id={panelId} className="px-3 pb-3 space-y-4 text-[11px] text-slate-300">
+              {!data && <p className={guide?.error ? 'text-amber-300' : 'text-slate-400'}>{guide?.error ? t('guideUnavailable') : t('guideLoading')}</p>}
+              {data && guide.error && <p className="text-amber-300">{t('guideStale', { minutes: Math.max(1, Math.round((Date.now() - guide.loadedAt) / 60000)) })}</p>}
+              {data && (<>
+                <GuideSection title={t('guideAlerts')} block={data.alerts} t={t}>
+                  {data.alerts.items?.length === 0 && <p className="text-slate-400">{t('guideNoAlerts')}</p>}
+                  {data.alerts.items?.map((alert) => (
+                    <div key={alert.id} className={'p-2 rounded-lg border ' + (alert.status === 'active' && ['suspended', 'skipped'].includes(alert.category) ? 'border-red-800 bg-red-950/30' : 'border-amber-800/70 bg-amber-950/20')}>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-bold text-white">{t(alert.status === 'active' ? 'guideActive' : 'guideUpcoming')}</span>
+                        {alert.lines.map((line) => <LineBadge key={line} line={line} size="w-4 h-4 text-[9px]" />)}
+                        {alert.type && <span className="text-slate-400">{alert.type}</span>}
+                      </div>
+                      <p className="mt-1 text-slate-100">{alert.headline}</p>
+                      <p className="text-slate-400">
+                        {[
+                          directionText(alert),
+                          alert.status === 'upcoming' && alert.start && t('guideFrom', { time: guideTime(alert.start, lang) }),
+                          alert.end && t('guideUntil', { time: guideTime(alert.end, lang) })
+                        ].filter(Boolean).join(' · ')}
+                      </p>
+                      {alert.description && (
+                        <details><summary className="cursor-pointer text-blue-300">{t('guideMore')}</summary><p className="whitespace-pre-line mt-1">{alert.description}</p></details>
+                      )}
+                    </div>
+                  ))}
+                </GuideSection>
+
+                <GuideSection title={t('guideArrivals')} block={data.arrivals} t={t}>
+                  {data.arrivals.available && data.arrivals.N.length + data.arrivals.S.length === 0 && <p className="text-slate-400">{t('guideNoArrivals')}</p>}
+                  {['N', 'S'].map((direction) => data.arrivals[direction]?.length > 0 && (
+                    <div key={direction}>
+                      {data.station[direction === 'N' ? 'northLabel' : 'southLabel'] && <p className="text-slate-400">{data.station[direction === 'N' ? 'northLabel' : 'southLabel']}</p>}
+                      {data.arrivals[direction].map((train, i) => {
+                        const minutes = Math.floor((train.time * 1000 - Date.now()) / 60000);
+                        return (
+                          <p key={i} className="flex items-center gap-1.5 py-0.5">
+                            <LineBadge line={String(train.route).replace(/X$/, '').replace(/^(FS|GS|H)$/, 'S').replace(/^SI$/, 'SIR')} size="w-4 h-4 text-[9px]" />
+                            <span className="flex-1">{t('guideToward', { station: train.headsign })}</span>
+                            <span className="font-bold text-white">{minutes < 1 ? t('guideDue') : minutes + ' ' + t('mins')}</span>
+                          </p>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </GuideSection>
+
+                <GuideSection title={t('guideEquipment')} block={data.equipment} t={t}>
+                  {data.equipment.items?.length === 0 && <p className="text-slate-400">{t('guideNoEquipment')}</p>}
+                  {data.equipment.items?.length > 0 && <p>{t('guideWorking', { count: working.length, total: data.equipment.items.length })}</p>}
+                  {down.map((item) => (
+                    <div key={item.id} className={'p-2 rounded-lg border ' + (item.type === 'Elevator' && !item.redundant ? 'border-red-800 bg-red-950/30' : 'border-amber-800/70 bg-amber-950/20')}>
+                      <p className="font-bold text-white">{t(item.type === 'Elevator' ? 'guideElevator' : 'guideEscalator')} {item.id} · {t('guideOut')}</p>
+                      <p>{item.serving}</p>
+                      <p className="text-slate-400">
+                        {[item.reason, item.estimatedReturn && t('guideReturn', { time: item.estimatedReturn }), item.redundant && t('guideBackup')].filter(Boolean).join(' · ')}
+                      </p>
+                    </div>
+                  ))}
+                  {working.length > 0 && (
+                    <details><summary className="cursor-pointer text-blue-300">{t('guideShowWorking')} ({working.length})</summary>
+                      <ul className="mt-1 space-y-1">
+                        {working.map((item) => (
+                          <li key={item.id}>
+                            <span className="font-semibold">{t(item.type === 'Elevator' ? 'guideElevator' : 'guideEscalator')} {item.id}</span> · {item.serving}
+                            {item.plannedOutages.map((planned, i) => (
+                              <p key={i} className="text-amber-300">{t('guidePlanned', { from: planned.outageDate || '?', to: planned.estimatedReturn })}</p>
+                            ))}
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
+                </GuideSection>
+
+                <GuideSection title={t('guideTransfers')} block={data.transfers} t={t}>
+                  {data.transfers.items?.length === 0 && <p className="text-slate-400">{t('guideNoTransfers')}</p>}
+                  {data.transfers.items?.map((transfer) => (
+                    <p key={transfer.toStationId} className="flex flex-wrap items-center gap-1.5">
+                      {transfer.lines.map((line) => <LineBadge key={line} line={line} size="w-4 h-4 text-[9px]" />)}
+                      <span className="flex-1">{transfer.name}</span>
+                      <span className="text-slate-400">
+                        {transfer.minTransferSeconds == null ? t('guideTransferUnknown')
+                          : transfer.minTransferSeconds < 60 ? t('guideTransferUnderOne')
+                          : t('guideTransferMinutes', { minutes: Math.round(transfer.minTransferSeconds / 60) })}
+                        {!transfer.sameComplex && ' · ' + t('guideTransferOutside')}
+                      </span>
+                    </p>
+                  ))}
+                  {data.transfers.items?.length > 0 && <p className="text-[10px] text-slate-500">{t('guideTransferNote')}</p>}
+                </GuideSection>
+
+                <GuideSection title={t('guideEntrances')} block={data.entrances} t={t}>
+                  {!location && <button type="button" onClick={onUseLocation} className="text-blue-300 hover:underline">{t('guideUseLocation')}</button>}
+                  {locationFailed && <p className="text-amber-300">{t('guideLocationFailed')}</p>}
+                  {entrances.length === 0 && <p className="text-slate-400">{t(accessibleOnly && data.entrances.items?.length ? 'guideNoStepFree' : 'guideNoEntrances')}</p>}
+                  {(showAllEntrances ? entrances : entrances.slice(0, 5)).map((entrance, i) => (
+                    <button key={i} type="button" onClick={() => onFocusEntrance(entrance)} className="w-full text-left flex flex-wrap items-center gap-1.5 hover:bg-slate-900 rounded">
+                      <span className="flex-1">
+                        {guideTypeLabel(entrance.type, t)} · {t('guideSide_' + entrance.side)}{entrance.distance != null && ' · ' + formatWalkDistance(entrance.distance)}
+                      </span>
+                      {guideEntranceFlags(entrance, t).map((flag) => <span key={flag} className="text-[10px] px-1 rounded border border-slate-600 text-slate-300">{flag}</span>)}
+                    </button>
+                  ))}
+                  {!showAllEntrances && entrances.length > 5 && (
+                    <button type="button" onClick={() => setShowAllEntrances(true)} className="text-blue-300 hover:underline">{t('guideShowAll', { count: entrances.length })}</button>
+                  )}
+                  <p className="text-[10px] text-slate-500">{t('guideEntranceNote')}</p>
+                </GuideSection>
+              </>)}
+            </div>
+          )}
+        </div>
+      );
+    };
 
     function App() {
       // Navigation State
@@ -1881,7 +2474,9 @@
       const [serviceDay, setServiceDay] = useState(null);
       const t = (key, values) =>
         interpolate(
-          FEATURE_TRANSLATIONS[lang]?.[key] ??
+          GUIDE_TRANSLATIONS[lang]?.[key] ??
+            GUIDE_TRANSLATIONS.en[key] ??
+            FEATURE_TRANSLATIONS[lang]?.[key] ??
             FEATURE_TRANSLATIONS.en[key] ??
             TRANSLATIONS[lang]?.[key] ??
             TRANSLATIONS.en[key] ??
@@ -2348,6 +2943,97 @@
         map.fitBounds(activeLineInfo.bounds, { padding: [40, 40], maxZoom: 14 });
       }, [effectiveActiveLine, activeLineInfo, mapVersion]);
 
+      // Station guide: the start, transfer and destination stations of the
+      // selected route.
+      const [guides, setGuides] = useState({});
+      const [guideLocation, setGuideLocation] = useState(null);
+      const [guideLocationFailed, setGuideLocationFailed] = useState(false);
+      const entranceLayerRef = useRef(null);
+      const guideStations = useMemo(() => {
+        const route = routeResults.find((item) => item.id === selectedRouteOption);
+        const rides = (route?.segments || []).filter((segment) => segment.kind === 'subway' && segment.stops?.length > 1);
+        if (rides.length === 0) return [];
+        const end = (ride) => ride.stops[ride.stops.length - 1];
+        const list = [{ id: rides[0].stops[0].id, name: rides[0].stops[0].name, role: 'origin' }];
+        for (let i = 1; i < rides.length; i++) {
+          const from = end(rides[i - 1]);
+          const to = rides[i].stops[0];
+          // The boarding station carries the useful arrivals; the alighting
+          // station is only listed when it is in a different complex.
+          if (from.id !== to.id) list.push({ id: from.id, name: from.name, role: 'transfer', coveredBy: to.id });
+          list.push({ id: to.id, name: to.name, role: 'transfer' });
+        }
+        const last = end(rides[rides.length - 1]);
+        list.push({ id: last.id, name: last.name, role: 'destination' });
+        return list.filter((item, i) => list.findIndex((other) => other.id === item.id) === i);
+      }, [routeResults, selectedRouteOption]);
+      const guideKey = guideStations.map((station) => station.id).join(',');
+
+      useEffect(() => {
+        if (!guideKey) return;
+        const controller = new AbortController();
+        const loadGuides = () => {
+          if (document.hidden) return;
+          guideKey.split(',').forEach((id) => {
+            fetch(apiUrl(`/api/v1/stations/${encodeURIComponent(id)}/guide`), { signal: controller.signal })
+              .then((response) => {
+                if (!response.ok) throw new Error(`Guide API returned ${response.status}`);
+                return response.json();
+              })
+              .then((data) => setGuides((all) => ({ ...all, [id]: { data, loadedAt: Date.now(), error: false } })))
+              .catch((error) => {
+                if (error.name === 'AbortError') return;
+                setGuides((all) => ({ ...all, [id]: { ...all[id], error: true } }));
+              });
+          });
+        };
+        loadGuides();
+        const timer = setInterval(loadGuides, 60000);
+        return () => { clearInterval(timer); controller.abort(); };
+      }, [guideKey]);
+
+      const complexOf = (id) => guides[id]?.data?.station.complexId;
+      const visibleGuides = guideStations.filter((station) =>
+        !station.coveredBy || !complexOf(station.id) || complexOf(station.id) !== complexOf(station.coveredBy));
+
+      // Entrance dots for those stations, shown when zoomed in.
+      useEffect(() => {
+        const map = mapInstanceRef.current;
+        if (!map || guideStations.length === 0) return;
+        const group = L.layerGroup();
+        guideStations.forEach(({ id }) => {
+          const block = guides[id]?.data?.entrances;
+          if (!block?.available) return;
+          block.items.forEach((entrance) => {
+            const flags = guideEntranceFlags(entrance, t);
+            L.circleMarker([entrance.lat, entrance.lon], {
+              radius: 5, weight: 2, color: '#020617', fillOpacity: 1,
+              fillColor: entrance.stepFree !== 'no' ? '#38bdf8' : entrance.entryAllowed ? '#facc15' : '#94a3b8',
+              bubblingMouseEvents: false
+            }).bindPopup('<div class="text-xs"><b>' + escapeHtml([guideTypeLabel(entrance.type, t)].concat(flags).join(' · ')) + '</b></div>').addTo(group);
+          });
+        });
+        const sync = () => {
+          if (map.getZoom() >= 16) group.addTo(map); else map.removeLayer(group);
+        };
+        entranceLayerRef.current = group;
+        sync();
+        map.on('zoomend', sync);
+        return () => { map.off('zoomend', sync); map.removeLayer(group); };
+      }, [guideStations, guides, mapVersion, lang]);
+
+      const focusEntrance = (entrance) => {
+        mapInstanceRef.current?.flyTo([entrance.lat, entrance.lon], 17, { duration: 0.6 });
+      };
+      const requestGuideLocation = () => {
+        if (!navigator.geolocation) { setGuideLocationFailed(true); return; }
+        navigator.geolocation.getCurrentPosition(
+          ({ coords }) => { setGuideLocation({ lat: coords.latitude, lon: coords.longitude }); setGuideLocationFailed(false); },
+          () => setGuideLocationFailed(true),
+          { timeout: 10000, maximumAge: 60000 }
+        );
+      };
+
       const focusLineStation = (station) => {
         const map = mapInstanceRef.current;
         if (!map) return;
@@ -2808,7 +3494,14 @@
           return (
             <div key={`walk-${index}`} className="flex items-start gap-2 px-2.5 py-2 rounded-lg border border-dashed border-slate-600 bg-slate-900/60 text-[11px] text-slate-200">
               <Icon name="footprints" className="w-4 h-4 text-slate-400 mt-0.5" />
-              <span>{text}</span>
+              <span className="flex-1">{text}</span>
+              {segments[index - 1]?.kind === 'subway' && segments[index + 1]?.kind === 'subway' && (
+                <span className="flex items-center gap-1 shrink-0">
+                  <LineBadge line={segments[index - 1].line} />
+                  <span aria-hidden="true">→</span>
+                  <LineBadge line={segments[index + 1].line} />
+                </span>
+              )}
             </div>
           );
         });
@@ -3688,6 +4381,27 @@
                       </div>
                     ))}
                   </div>
+
+                    {visibleGuides.length > 0 && (
+                      <section className="space-y-2" aria-label={t('guideTitle')}>
+                        <h3 className="text-xs font-bold text-slate-300">{t('guideTitle')}</h3>
+                        {visibleGuides.map((station) => (
+                          <StationGuideCard
+                            key={station.id}
+                            role={station.role}
+                            name={station.name}
+                            guide={guides[station.id]}
+                            accessibleOnly={accessibleOnly}
+                            location={guideLocation}
+                            onUseLocation={requestGuideLocation}
+                            locationFailed={guideLocationFailed}
+                            onFocusEntrance={focusEntrance}
+                            lang={lang}
+                            t={t}
+                          />
+                        ))}
+                      </section>
+                    )}
 
                     {/* Eco entry point: one small icon under the routes, shown only once routes are listed. No text, so it never competes with navigation. */}
                     {routeCards.length > 0 && origin !== destination && (
