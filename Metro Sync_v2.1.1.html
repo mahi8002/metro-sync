@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NYC Transit Hub Pro</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%232563eb'/%3E%3Cpath d='M7.5 13 L32.5 13 L21 35 Q20 36.6 19 35 Z' fill='%23fde68a' stroke='%23fde68a' stroke-width='1' stroke-linejoin='round'/%3E%3Cpath d='M10.2 17.5 L13.6 17.5 L13.1 23.2 a1.4 1.4 0 0 1 -2.8 0 Z' fill='%23fde68a'/%3E%3Crect x='6' y='8' width='28' height='6.5' rx='3.25' fill='%23d97706'/%3E%3Cpath d='M15 18 L25 21.8 L19.8 29.8' fill='none' stroke='%231e3a8a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='15' cy='18' r='2.6' fill='%23dc2626' stroke='white'/%3E%3Ccircle cx='25' cy='21.8' r='2.6' fill='%23dc2626' stroke='white'/%3E%3Ccircle cx='19.8' cy='29.8' r='2.4' fill='%23dc2626' stroke='white'/%3E%3C/svg%3E" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -141,6 +142,26 @@
   <script type="text/babel">
     const { useState, useEffect, useMemo, useRef } = React;
 
+    // Metro Sync mark: a New York slice that doubles as a subway map. The pepperoni are
+    // stations (white-ringed like the map's stops) joined by a route line down to the tip.
+    const MetroSyncMark = ({ className = 'w-9 h-9', highContrast = false }) => {
+      const c = highContrast
+        ? { tile: '#facc15', crust: '#000', cheese: '#fff', line: '#000', ring: '#000' }
+        : { tile: '#2563eb', crust: '#d97706', cheese: '#fde68a', line: '#1e3a8a', ring: '#fff' };
+      return (
+        <svg viewBox="0 0 40 40" className={className} aria-hidden="true" focusable="false">
+          <rect width="40" height="40" rx="10" fill={c.tile} />
+          <path d="M7.5 13 L32.5 13 L21 35 Q20 36.6 19 35 Z" fill={c.cheese} stroke={c.cheese} strokeWidth="1" strokeLinejoin="round" />
+          <path d="M10.2 17.5 L13.6 17.5 L13.1 23.2 a1.4 1.4 0 0 1 -2.8 0 Z" fill={c.cheese} />
+          <rect x="6" y="8" width="28" height="6.5" rx="3.25" fill={c.crust} />
+          <path d="M15 18 L25 21.8 L19.8 29.8" fill="none" stroke={c.line} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="15" cy="18" r="2.6" fill="#dc2626" stroke={c.ring} strokeWidth="1" />
+          <circle cx="25" cy="21.8" r="2.6" fill="#dc2626" stroke={c.ring} strokeWidth="1" />
+          <circle cx="19.8" cy="29.8" r="2.4" fill="#dc2626" stroke={c.ring} strokeWidth="1" />
+        </svg>
+      );
+    };
+
     // Helper Component for Lucide Icons
     const Icon = ({ name, className = "w-4 h-4", ...props }) => {
       const containerRef = useRef(null);
@@ -150,6 +171,7 @@
           containerRef.current.innerHTML = `<i data-lucide="${name}" class="${className}"></i>`;
           window.lucide.createIcons({
             nameAttr: 'data-lucide',
+            root: containerRef.current,
             attrs: { class: className }
           });
         }
@@ -652,6 +674,7 @@
       return `Subterranean Assistant (Offline Mode): I can answer questions instantly about elevator accessibility, current subway line delays, fastest transfer options, or nearby food at ${destSt?.name}.`;
     };
 
+    const LANGUAGE_SHORT = { en: 'EN', es: 'ES', 'zh-CN': '简中', 'zh-TW': '繁中', ru: 'RU', ht: 'HT' };
     const LANGUAGE_OPTIONS = [
       { code: 'en', label: 'English' },
       { code: 'es', label: 'Español' },
@@ -663,14 +686,14 @@
 
     const TRANSLATIONS = {
       en: {
-        liveUpdates: 'Live Updates',
-        subtitle: 'Accessible Commuter Wayfinding',
+        disclaimer: 'Metro Sync is a class project at NYU and is not affiliated with or endorsed by the MTA.',
+        logoJoke: 'Gets you there before your slice gets cold.',
         standardMode: 'Standard Mode',
         highContrast: 'High Contrast',
         mapRoutes: 'Map & Routes',
-        profileFavorites: 'Profile & Favorites',
+        profileFavorites: 'Favorites',
         signOut: 'Sign Out',
-        signInRegister: 'Sign In / Register',
+        signInRegister: 'Sign in',
         profileSuffix: "{name}'s Profile",
         guestProfile: 'Guest Profile',
         demoMode: 'Local Demo Mode • Sign in to sync saved routes',
@@ -679,10 +702,10 @@
         savedRoutesTitle: 'Saved Favorite Routes',
         savedRoutesDesc: 'Manage saved routes or load them directly onto the map',
         savedCount: '{count} saved',
-        noSavedRoutes: 'No saved routes yet. Use "Bookmark Route" on any calculated route on the map!',
+        noSavedRoutes: 'No saved routes yet. Tap "Save" on any route to keep it here.',
         routeNamePlaceholder: 'Enter route name...',
         save: 'Save',
-        mins: 'mins',
+        mins: 'min',
         showOnMap: 'Show on Map',
         deleteRoute: 'Delete Route',
         renameRoute: 'Rename Route',
@@ -701,15 +724,25 @@
         searchDestination: 'Search a destination station...',
         noMatchingStations: 'No matching stations',
         calculatingRoutes: 'Calculating routes across all {count} parent stations...',
-        fastestRoute: 'Fastest Route',
+        fastestRoute: 'Fastest',
         alternativeRoute: 'Alternative Route {number}',
-        transferCount: '{count} transfer(s)',
-        accessible: 'Accessible',
-        rideRoute: 'Ride {line} from {from} to {to} ({minutes} min, {stops} stops)',
+        fewerTransfersRoute: 'Fewer transfers',
+        sameTimeRoute: 'Same time',
+        slowerRoute: '+{minutes} min',
+        noTransfers: 'No transfers',
+        oneTransfer: '1 transfer',
+        manyTransfers: '{count} transfers',
+        stopCountOne: '1 stop',
+        stopCountMany: '{count} stops',
+        rideFirst: 'Take the {line} train · {stops}',
+        rideChangeAt: 'Change to the {line} train at {station} · {stops}',
+        rideChange: 'Change to the {line} train · {stops}',
+        walkTo: 'Get off at {from}, walk {minutes} min to {to}',
+        accessible: 'Step-free',
         transferWalk: 'Transfer from {from} to {to} ({minutes} min walk)',
-        arriveAt: 'Arrive at {station}',
+        arriveAt: 'Get off at {station}',
         logTrip: 'Log Trip (+1.8kg CO₂)',
-        bookmarkRoute: 'Bookmark Route',
+        bookmarkRoute: 'Save',
         routeSaved: 'Route saved to Favorites',
         routeRemoved: 'Route removed from favorites',
         tripLogged: 'Trip logged! Saved +1.8kg CO₂!',
@@ -752,14 +785,14 @@
         outagesUnavailable: 'Accessibility outage data is temporarily unavailable.'
       },
       es: {
-        liveUpdates: 'En vivo',
-        subtitle: 'Orientación accesible para viajeros',
+        disclaimer: 'Metro Sync es un proyecto de clase de NYU y no está afiliado ni respaldado por la MTA.',
+        logoJoke: 'Te lleva antes de que se enfríe tu porción de pizza.',
         standardMode: 'Modo estándar',
         highContrast: 'Alto contraste',
         mapRoutes: 'Mapa y rutas',
-        profileFavorites: 'Perfil y favoritos',
+        profileFavorites: 'Favoritos',
         signOut: 'Cerrar sesión',
-        signInRegister: 'Iniciar sesión / Registrarse',
+        signInRegister: 'Iniciar sesión',
         profileSuffix: 'Perfil de {name}',
         guestProfile: 'Perfil de invitado',
         demoMode: 'Modo demo local • Inicia sesión para sincronizar rutas',
@@ -768,7 +801,7 @@
         savedRoutesTitle: 'Rutas favoritas guardadas',
         savedRoutesDesc: 'Gestiona o carga tus rutas directamente en el mapa',
         savedCount: '{count} guardadas',
-        noSavedRoutes: 'Aún no hay rutas guardadas. Usa "Guardar ruta" en una ruta calculada.',
+        noSavedRoutes: 'Aún no hay rutas guardadas. Toca "Guardar" en una ruta para tenerla aquí.',
         routeNamePlaceholder: 'Nombre de la ruta...',
         save: 'Guardar',
         mins: 'min',
@@ -790,15 +823,25 @@
         searchDestination: 'Buscar estación de destino...',
         noMatchingStations: 'No hay estaciones coincidentes',
         calculatingRoutes: 'Calculando rutas entre {count} estaciones...',
-        fastestRoute: 'Ruta más rápida',
+        fastestRoute: 'Más rápida',
         alternativeRoute: 'Ruta alternativa {number}',
-        transferCount: '{count} transbordo(s)',
-        accessible: 'Accesible',
-        rideRoute: 'Toma {line} de {from} a {to} ({minutes} min, {stops} paradas)',
+        fewerTransfersRoute: 'Menos transbordos',
+        sameTimeRoute: 'Mismo tiempo',
+        slowerRoute: '+{minutes} min',
+        noTransfers: 'Sin transbordos',
+        oneTransfer: '1 transbordo',
+        manyTransfers: '{count} transbordos',
+        stopCountOne: '1 parada',
+        stopCountMany: '{count} paradas',
+        rideFirst: 'Toma el tren {line} · {stops}',
+        rideChangeAt: 'Cambia al tren {line} en {station} · {stops}',
+        rideChange: 'Cambia al tren {line} · {stops}',
+        walkTo: 'Bájate en {from} y camina {minutes} min hasta {to}',
+        accessible: 'Sin escalones',
         transferWalk: 'Transborda de {from} a {to} ({minutes} min a pie)',
-        arriveAt: 'Llega a {station}',
+        arriveAt: 'Bájate en {station}',
         logTrip: 'Registrar viaje (+1.8kg CO₂)',
-        bookmarkRoute: 'Guardar ruta',
+        bookmarkRoute: 'Guardar',
         routeSaved: 'Ruta guardada en favoritos',
         routeRemoved: 'Ruta eliminada de favoritos',
         tripLogged: 'Viaje registrado. ¡Ahorraste +1.8kg CO₂!',
@@ -841,14 +884,14 @@
         outagesUnavailable: 'Los datos de accesibilidad no están disponibles temporalmente.'
       },
       'zh-CN': {
-        liveUpdates: '实时更新',
-        subtitle: '无障碍通勤导航',
+        disclaimer: 'Metro Sync 是纽约大学的课程项目，与 MTA 无关联，也未获 MTA 认可。',
+        logoJoke: '披萨还没凉，你就到站了。',
         standardMode: '标准模式',
         highContrast: '高对比度',
         mapRoutes: '地图与路线',
-        profileFavorites: '个人资料与收藏',
+        profileFavorites: '收藏',
         signOut: '退出登录',
-        signInRegister: '登录 / 注册',
+        signInRegister: '登录',
         profileSuffix: '{name} 的个人资料',
         guestProfile: '访客资料',
         demoMode: '本地演示模式 • 登录后可同步收藏路线',
@@ -857,7 +900,7 @@
         savedRoutesTitle: '已收藏路线',
         savedRoutesDesc: '管理收藏路线，或直接在地图中载入',
         savedCount: '已收藏 {count} 条',
-        noSavedRoutes: '暂无收藏路线。可在任意计算出的路线上点击“收藏路线”。',
+        noSavedRoutes: '暂无收藏路线。在任意路线上点击“收藏”即可保存到这里。',
         routeNamePlaceholder: '输入路线名称...',
         save: '保存',
         mins: '分钟',
@@ -879,15 +922,25 @@
         searchDestination: '搜索终点站...',
         noMatchingStations: '没有匹配的车站',
         calculatingRoutes: '正在 {count} 个父站中计算路线...',
-        fastestRoute: '最快路线',
+        fastestRoute: '最快',
         alternativeRoute: '备选路线 {number}',
-        transferCount: '{count} 次换乘',
-        accessible: '无障碍',
-        rideRoute: '乘坐 {line}，从 {from} 到 {to}（{minutes} 分钟，{stops} 站）',
+        fewerTransfersRoute: '换乘更少',
+        sameTimeRoute: '用时相同',
+        slowerRoute: '多 {minutes} 分钟',
+        noTransfers: '无需换乘',
+        oneTransfer: '换乘 1 次',
+        manyTransfers: '换乘 {count} 次',
+        stopCountOne: '1 站',
+        stopCountMany: '{count} 站',
+        rideFirst: '乘坐 {line} 线 · {stops}',
+        rideChangeAt: '在 {station} 换乘 {line} 线 · {stops}',
+        rideChange: '换乘 {line} 线 · {stops}',
+        walkTo: '在 {from} 下车，步行 {minutes} 分钟到 {to}',
+        accessible: '无台阶',
         transferWalk: '从 {from} 步行换乘至 {to}（{minutes} 分钟）',
-        arriveAt: '到达 {station}',
+        arriveAt: '在 {station} 下车',
         logTrip: '记录行程（减少 1.8kg CO₂）',
-        bookmarkRoute: '收藏路线',
+        bookmarkRoute: '收藏',
         routeSaved: '路线已加入收藏',
         routeRemoved: '路线已从收藏中删除',
         tripLogged: '行程已记录！减少 1.8kg CO₂！',
@@ -930,14 +983,14 @@
         outagesUnavailable: '无障碍故障数据暂时不可用。'
       },
       'zh-TW': {
-        liveUpdates: '即時更新',
-        subtitle: '無障礙通勤導航',
+        disclaimer: 'Metro Sync 是紐約大學的課程專案，與 MTA 無關聯，也未獲 MTA 認可。',
+        logoJoke: '披薩還沒涼，你就到站了。',
         standardMode: '標準模式',
         highContrast: '高對比度',
         mapRoutes: '地圖與路線',
-        profileFavorites: '個人資料與收藏',
+        profileFavorites: '收藏',
         signOut: '登出',
-        signInRegister: '登入 / 註冊',
+        signInRegister: '登入',
         profileSuffix: '{name} 的個人資料',
         guestProfile: '訪客資料',
         demoMode: '本機示範模式 • 登入後可同步收藏路線',
@@ -946,7 +999,7 @@
         savedRoutesTitle: '已收藏路線',
         savedRoutesDesc: '管理收藏路線，或直接在地圖中載入',
         savedCount: '已收藏 {count} 條',
-        noSavedRoutes: '尚無收藏路線。可在任意計算出的路線上點選「收藏路線」。',
+        noSavedRoutes: '尚無收藏路線。在任意路線上點選「收藏」即可儲存到這裡。',
         routeNamePlaceholder: '輸入路線名稱...',
         save: '儲存',
         mins: '分鐘',
@@ -968,15 +1021,25 @@
         searchDestination: '搜尋終點站...',
         noMatchingStations: '沒有符合的車站',
         calculatingRoutes: '正在 {count} 個父站中計算路線...',
-        fastestRoute: '最快路線',
+        fastestRoute: '最快',
         alternativeRoute: '替代路線 {number}',
-        transferCount: '{count} 次轉乘',
-        accessible: '無障礙',
-        rideRoute: '搭乘 {line}，從 {from} 到 {to}（{minutes} 分鐘，{stops} 站）',
+        fewerTransfersRoute: '轉乘較少',
+        sameTimeRoute: '用時相同',
+        slowerRoute: '多 {minutes} 分鐘',
+        noTransfers: '無需轉乘',
+        oneTransfer: '轉乘 1 次',
+        manyTransfers: '轉乘 {count} 次',
+        stopCountOne: '1 站',
+        stopCountMany: '{count} 站',
+        rideFirst: '搭乘 {line} 線 · {stops}',
+        rideChangeAt: '在 {station} 轉乘 {line} 線 · {stops}',
+        rideChange: '轉乘 {line} 線 · {stops}',
+        walkTo: '在 {from} 下車，步行 {minutes} 分鐘到 {to}',
+        accessible: '無階梯',
         transferWalk: '從 {from} 步行轉乘至 {to}（{minutes} 分鐘）',
-        arriveAt: '抵達 {station}',
+        arriveAt: '在 {station} 下車',
         logTrip: '記錄行程（減少 1.8kg CO₂）',
-        bookmarkRoute: '收藏路線',
+        bookmarkRoute: '收藏',
         routeSaved: '路線已加入收藏',
         routeRemoved: '路線已從收藏中刪除',
         tripLogged: '行程已記錄！減少 1.8kg CO₂！',
@@ -1019,14 +1082,14 @@
         outagesUnavailable: '無障礙故障資料暫時無法使用。'
       },
       ru: {
-        liveUpdates: 'В реальном времени',
-        subtitle: 'Доступная навигация для пассажиров',
+        disclaimer: 'Metro Sync — учебный проект NYU. Он не связан с MTA и не одобрен ею.',
+        logoJoke: 'Довезём, пока пицца не остыла.',
         standardMode: 'Стандартный режим',
         highContrast: 'Высокий контраст',
         mapRoutes: 'Карта и маршруты',
-        profileFavorites: 'Профиль и избранное',
+        profileFavorites: 'Избранное',
         signOut: 'Выйти',
-        signInRegister: 'Вход / Регистрация',
+        signInRegister: 'Войти',
         profileSuffix: 'Профиль {name}',
         guestProfile: 'Профиль гостя',
         demoMode: 'Локальный демо-режим • Войдите для синхронизации',
@@ -1035,7 +1098,7 @@
         savedRoutesTitle: 'Сохранённые маршруты',
         savedRoutesDesc: 'Управляйте маршрутами или открывайте их на карте',
         savedCount: 'Сохранено: {count}',
-        noSavedRoutes: 'Сохранённых маршрутов пока нет. Используйте «Сохранить маршрут».',
+        noSavedRoutes: 'Сохранённых маршрутов пока нет. Нажмите «Сохранить» на любом маршруте.',
         routeNamePlaceholder: 'Название маршрута...',
         save: 'Сохранить',
         mins: 'мин',
@@ -1057,15 +1120,25 @@
         searchDestination: 'Найти станцию назначения...',
         noMatchingStations: 'Станции не найдены',
         calculatingRoutes: 'Расчёт маршрутов по {count} станциям...',
-        fastestRoute: 'Самый быстрый маршрут',
+        fastestRoute: 'Самый быстрый',
         alternativeRoute: 'Альтернативный маршрут {number}',
-        transferCount: 'Пересадок: {count}',
-        accessible: 'Доступный',
-        rideRoute: '{line}: {from} → {to} ({minutes} мин, остановок: {stops})',
+        fewerTransfersRoute: 'Меньше пересадок',
+        sameTimeRoute: 'Столько же времени',
+        slowerRoute: '+{minutes} мин',
+        noTransfers: 'Без пересадок',
+        oneTransfer: '1 пересадка',
+        manyTransfers: 'Пересадок: {count}',
+        stopCountOne: '1 остановка',
+        stopCountMany: 'Остановок: {count}',
+        rideFirst: 'Садитесь на поезд {line} · {stops}',
+        rideChangeAt: 'На {station} пересядьте на поезд {line} · {stops}',
+        rideChange: 'Пересядьте на поезд {line} · {stops}',
+        walkTo: 'Выйдите на {from} и пройдите {minutes} мин до {to}',
+        accessible: 'Без ступенек',
         transferWalk: 'Переход {from} → {to} ({minutes} мин пешком)',
-        arriveAt: 'Прибытие: {station}',
+        arriveAt: 'Выходите на {station}',
         logTrip: 'Записать поездку (+1.8kg CO₂)',
-        bookmarkRoute: 'Сохранить маршрут',
+        bookmarkRoute: 'Сохранить',
         routeSaved: 'Маршрут добавлен в избранное',
         routeRemoved: 'Маршрут удалён из избранного',
         tripLogged: 'Поездка записана! Сэкономлено +1.8kg CO₂!',
@@ -1108,14 +1181,14 @@
         outagesUnavailable: 'Данные о доступности временно недоступны.'
       },
       ht: {
-        liveUpdates: 'Nouvo an tan reyèl',
-        subtitle: 'Gid pou vwayajè ak aksè fasil',
+        disclaimer: 'Metro Sync se yon pwojè klas nan NYU. Li pa afilye ak MTA, ni MTA pa apwouve li.',
+        logoJoke: 'N ap mennen w rive anvan pitza w frèt.',
         standardMode: 'Mòd estanda',
         highContrast: 'Kontras wo',
         mapRoutes: 'Kat ak wout',
-        profileFavorites: 'Pwofil ak favori',
+        profileFavorites: 'Favori',
         signOut: 'Dekonekte',
-        signInRegister: 'Konekte / Enskri',
+        signInRegister: 'Konekte',
         profileSuffix: 'Pwofil {name}',
         guestProfile: 'Pwofil envite',
         demoMode: 'Mòd demo lokal • Konekte pou senkronize wout yo',
@@ -1124,7 +1197,7 @@
         savedRoutesTitle: 'Wout favori ki anrejistre',
         savedRoutesDesc: 'Jere wout oswa louvri yo dirèkteman sou kat la',
         savedCount: '{count} anrejistre',
-        noSavedRoutes: 'Pa gen wout ki anrejistre. Sèvi ak "Anrejistre wout" sou yon wout.',
+        noSavedRoutes: 'Pa gen wout ki anrejistre. Peze "Anrejistre" sou yon wout pou kenbe l isit la.',
         routeNamePlaceholder: 'Non wout la...',
         save: 'Anrejistre',
         mins: 'min',
@@ -1146,15 +1219,25 @@
         searchDestination: 'Chèche estasyon destinasyon...',
         noMatchingStations: 'Pa gen estasyon ki koresponn',
         calculatingRoutes: 'Ap kalkile wout nan {count} estasyon...',
-        fastestRoute: 'Wout pi rapid',
+        fastestRoute: 'Pi rapid',
         alternativeRoute: 'Wout altènatif {number}',
-        transferCount: '{count} transpò',
-        accessible: 'Aksesib',
-        rideRoute: 'Pran {line} soti {from} pou ale {to} ({minutes} min, {stops} estasyon)',
+        fewerTransfersRoute: 'Mwens transfè',
+        sameTimeRoute: 'Menm tan',
+        slowerRoute: '+{minutes} min',
+        noTransfers: 'Pa gen transfè',
+        oneTransfer: '1 transfè',
+        manyTransfers: '{count} transfè',
+        stopCountOne: '1 estasyon',
+        stopCountMany: '{count} estasyon',
+        rideFirst: 'Pran tren {line} · {stops}',
+        rideChangeAt: 'Chanje pou tren {line} nan {station} · {stops}',
+        rideChange: 'Chanje pou tren {line} · {stops}',
+        walkTo: 'Desann nan {from}, mache {minutes} min pou rive {to}',
+        accessible: 'San mach',
         transferWalk: 'Transfere soti {from} pou ale {to} ({minutes} min ap mache)',
-        arriveAt: 'Rive nan {station}',
+        arriveAt: 'Desann nan {station}',
         logTrip: 'Anrejistre vwayaj (+1.8kg CO₂)',
-        bookmarkRoute: 'Anrejistre wout',
+        bookmarkRoute: 'Anrejistre',
         routeSaved: 'Wout anrejistre nan favori',
         routeRemoved: 'Wout retire nan favori',
         tripLogged: 'Vwayaj anrejistre! +1.8kg CO₂ ekonomize!',
@@ -1213,9 +1296,9 @@
         achievement_ten_stations_name: 'Station Collector',
         achievement_ten_stations_desc: 'Visit 10 different stations',
         achievement_first_favorite_name: 'My Commute',
-        achievement_first_favorite_desc: 'Bookmark your first route',
-        startJourney: 'Start Journey',
-        completeJourney: 'Complete Journey',
+        achievement_first_favorite_desc: 'Save your first route',
+        startJourney: 'Start trip',
+        completeJourney: 'End trip',
         cancelJourney: 'Cancel',
         journeyInProgress: 'Journey in progress',
         achievementUnlocked: 'Achievement unlocked: {name}',
@@ -1233,8 +1316,8 @@
         lineName: 'Line {line}',
         lineStations: '{count} stations',
         closePanel: 'Close',
-        routeDetails: 'Route details',
-        hideDetails: 'Hide details',
+        routeDetails: 'Show stops',
+        hideDetails: 'Hide stops',
         rideSummary: '{stops} stops, {minutes} min',
         boardHere: 'Board',
         alightHere: 'Get off',
@@ -1254,7 +1337,7 @@
         noAccessibleRoute: 'No step-free route was found. Elevators on the way may be out of service.',
         accessibilityUnavailable: 'Station accessibility data is unavailable right now.',
         serviceAlerts: 'Service alerts',
-        scheduleNote: 'Using the {day} schedule.',
+        scheduleNote: 'Times based on {day} service',
         serviceDay_weekday: 'weekday',
         serviceDay_saturday: 'Saturday',
         serviceDay_sunday: 'Sunday',
@@ -1285,7 +1368,7 @@
         achievement_first_favorite_name: 'Mi trayecto',
         achievement_first_favorite_desc: 'Guarda tu primera ruta',
         startJourney: 'Iniciar viaje',
-        completeJourney: 'Completar viaje',
+        completeJourney: 'Terminar viaje',
         cancelJourney: 'Cancelar',
         journeyInProgress: 'Viaje en curso',
         achievementUnlocked: 'Logro desbloqueado: {name}',
@@ -1303,8 +1386,8 @@
         lineName: 'Línea {line}',
         lineStations: '{count} estaciones',
         closePanel: 'Cerrar',
-        routeDetails: 'Detalles de la ruta',
-        hideDetails: 'Ocultar detalles',
+        routeDetails: 'Ver paradas',
+        hideDetails: 'Ocultar paradas',
         rideSummary: '{stops} paradas, {minutes} min',
         boardHere: 'Subir',
         alightHere: 'Bajar',
@@ -1324,7 +1407,7 @@
         noAccessibleRoute: 'No se encontró una ruta sin escalones. Puede haber ascensores fuera de servicio.',
         accessibilityUnavailable: 'Los datos de accesibilidad de las estaciones no están disponibles.',
         serviceAlerts: 'Avisos de servicio',
-        scheduleNote: 'Usando el horario de {day}.',
+        scheduleNote: 'Horarios según el servicio de {day}',
         serviceDay_weekday: 'entre semana',
         serviceDay_saturday: 'sábado',
         serviceDay_sunday: 'domingo',
@@ -1355,7 +1438,7 @@
         achievement_first_favorite_name: '我的通勤',
         achievement_first_favorite_desc: '收藏第一条路线',
         startJourney: '开始行程',
-        completeJourney: '完成行程',
+        completeJourney: '结束行程',
         cancelJourney: '取消',
         journeyInProgress: '行程进行中',
         achievementUnlocked: '成就已解锁：{name}',
@@ -1373,8 +1456,8 @@
         lineName: '{line} 线',
         lineStations: '{count} 个车站',
         closePanel: '关闭',
-        routeDetails: '路线详情',
-        hideDetails: '收起详情',
+        routeDetails: '查看站点',
+        hideDetails: '收起站点',
         rideSummary: '{stops} 站，{minutes} 分钟',
         boardHere: '上车',
         alightHere: '下车',
@@ -1394,7 +1477,7 @@
         noAccessibleRoute: '没有找到无障碍路线，沿途电梯可能停用。',
         accessibilityUnavailable: '暂时无法获取车站无障碍数据。',
         serviceAlerts: '服务提示',
-        scheduleNote: '当前使用{day}时刻表。',
+        scheduleNote: '按{day}时刻表计算',
         serviceDay_weekday: '工作日',
         serviceDay_saturday: '周六',
         serviceDay_sunday: '周日',
@@ -1425,7 +1508,7 @@
         achievement_first_favorite_name: '我的通勤',
         achievement_first_favorite_desc: '收藏第一條路線',
         startJourney: '開始行程',
-        completeJourney: '完成行程',
+        completeJourney: '結束行程',
         cancelJourney: '取消',
         journeyInProgress: '行程進行中',
         achievementUnlocked: '成就已解鎖：{name}',
@@ -1443,8 +1526,8 @@
         lineName: '{line} 線',
         lineStations: '{count} 個車站',
         closePanel: '關閉',
-        routeDetails: '路線詳情',
-        hideDetails: '收合詳情',
+        routeDetails: '查看站點',
+        hideDetails: '收合站點',
         rideSummary: '{stops} 站，{minutes} 分鐘',
         boardHere: '上車',
         alightHere: '下車',
@@ -1464,7 +1547,7 @@
         noAccessibleRoute: '找不到無障礙路線，沿途電梯可能停用。',
         accessibilityUnavailable: '暫時無法取得車站無障礙資料。',
         serviceAlerts: '服務提示',
-        scheduleNote: '目前使用{day}時刻表。',
+        scheduleNote: '依{day}時刻表計算',
         serviceDay_weekday: '平日',
         serviceDay_saturday: '週六',
         serviceDay_sunday: '週日',
@@ -1513,8 +1596,8 @@
         lineName: 'Линия {line}',
         lineStations: 'Станций: {count}',
         closePanel: 'Закрыть',
-        routeDetails: 'Детали маршрута',
-        hideDetails: 'Скрыть детали',
+        routeDetails: 'Показать остановки',
+        hideDetails: 'Скрыть остановки',
         rideSummary: 'Остановок: {stops}, {minutes} мин',
         boardHere: 'Посадка',
         alightHere: 'Выход',
@@ -1534,7 +1617,7 @@
         noAccessibleRoute: 'Безбарьерный маршрут не найден. Возможно, лифты на пути не работают.',
         accessibilityUnavailable: 'Данные о доступности станций сейчас недоступны.',
         serviceAlerts: 'Оповещения о движении',
-        scheduleNote: 'Используется расписание: {day}.',
+        scheduleNote: 'Время по расписанию: {day}',
         serviceDay_weekday: 'будни',
         serviceDay_saturday: 'суббота',
         serviceDay_sunday: 'воскресенье',
@@ -1583,8 +1666,8 @@
         lineName: 'Liy {line}',
         lineStations: '{count} estasyon',
         closePanel: 'Fèmen',
-        routeDetails: 'Detay wout la',
-        hideDetails: 'Kache detay yo',
+        routeDetails: 'Wè estasyon yo',
+        hideDetails: 'Kache estasyon yo',
         rideSummary: '{stops} estasyon, {minutes} min',
         boardHere: 'Monte',
         alightHere: 'Desann',
@@ -1604,7 +1687,7 @@
         noAccessibleRoute: 'Pa jwenn okenn wout san mach. Gen chans asansè yo pa mache.',
         accessibilityUnavailable: 'Done aksesibilite estasyon yo pa disponib kounye a.',
         serviceAlerts: 'Alèt sèvis',
-        scheduleNote: 'Ap itilize orè {day}.',
+        scheduleNote: 'Lè yo baze sou sèvis {day}',
         serviceDay_weekday: 'jou semèn',
         serviceDay_saturday: 'samdi',
         serviceDay_sunday: 'dimanch',
@@ -1870,6 +1953,21 @@
         ? MetroEcoScore.rankRoutes(matchingRoutes, roadState.data)
         : matchingRoutes.map(r => ({ ...r, ecoScore: distanceMode === 'manual' && r.id === selectedRouteOption ? selectedEcoScore : null, ecoRecommended: false }));
       const routeCards = [...scoredRoutes].sort((a, b) => plannerOrder.get(a.id) - plannerOrder.get(b.id));
+      // Titles answer "why this one?" by comparing each option with the fastest route.
+      const fastestCard = routeCards.find(r => r.id === 0);
+      const routeTitle = (opt) => {
+        if (opt.id === 0) return t('fastestRoute');
+        if (!fastestCard) return t('alternativeRoute', { number: opt.id });
+        if (opt.transfers < fastestCard.transfers) return t('fewerTransfersRoute');
+        const extra = Math.round(opt.duration - fastestCard.duration);
+        return extra > 0 ? t('slowerRoute', { minutes: extra }) : t('sameTimeRoute');
+      };
+      const trainNames = (lines = []) => {
+        const unique = [...new Set(lines)];
+        const list = unique.length > 1 ? unique.slice(0, -1).join(', ') + ' and ' + unique[unique.length - 1] : unique[0];
+        return 'the ' + list + (unique.length > 1 ? ' trains' : ' train');
+      };
+      const transferText = (n) => n === 0 ? t('noTransfers') : n === 1 ? t('oneTransfer') : t('manyTransfers', { count: n });
       // Only tag "Lowest carbon option" when one route clearly saves more than the others.
       const routeSavings = routeCards.map(r => r.ecoScore?.estimatedSavingsKgCO2e).filter(v => typeof v === 'number');
       const lowestCarbonIsDistinct = routeSavings.length > 1 && new Set(routeSavings.map(v => v.toFixed(2))).size > 1;
@@ -2547,6 +2645,12 @@
         setTimeout(() => setToastMsg(''), 3000);
       };
 
+      const handleQuickLanguage = (code) => {
+        setLang(code);
+        setDraftLanguage(code);
+        persistLanguage(code);
+      };
+
       const handleSaveLanguage = () => {
         setLang(draftLanguage);
         persistLanguage(draftLanguage);
@@ -2612,22 +2716,27 @@
       const formatRouteSteps = (route) => {
         if (!Array.isArray(route.segments)) return route.steps || [];
         const steps = [];
+        const stopText = (n) => n === 1 ? t('stopCountOne') : t('stopCountMany', { count: n });
+        let rides = 0;
+        let walked = false;
         route.segments.forEach((segment) => {
           const minutes = Math.max(1, Math.round(segment.durationSeconds / 60));
           if (segment.kind === 'subway') {
-            steps.push(t('rideRoute', {
+            const key = rides === 0 ? 'rideFirst' : walked ? 'rideChange' : 'rideChangeAt';
+            steps.push(t(key, {
               line: segment.line,
-              from: segment.fromName,
-              to: segment.toName,
-              minutes,
-              stops: Math.max(1, (segment.stopIds?.length || 2) - 1)
+              station: segment.fromName,
+              stops: stopText(Math.max(1, (segment.stopIds?.length || 2) - 1))
             }));
+            rides += 1;
+            walked = false;
           } else if (segment.fromName !== segment.toName) {
-            steps.push(t('transferWalk', {
+            steps.push(t(rides === 0 ? 'transferWalk' : 'walkTo', {
               from: segment.fromName,
               to: segment.toName,
               minutes
             }));
+            walked = true;
           }
         });
         steps.push(t('arriveAt', {
@@ -2809,9 +2918,7 @@
                 </button>
 
                 <div className="text-center space-y-1">
-                  <div className="w-12 h-12 bg-blue-600/20 text-blue-400 rounded-2xl mx-auto flex items-center justify-center text-xl font-bold border border-blue-500/30">
-                    MTA
-                  </div>
+                  <MetroSyncMark className="w-12 h-12 mx-auto shadow-lg" />
                   <h3 className="text-lg font-bold text-white">
                     {authMode === 'login' && t('signInTitle')}
                     {authMode === 'signup' && t('signUpTitle')}
@@ -2930,86 +3037,107 @@
             </div>
           )}
 
-          {/* Top Header */}
+          {/* Top Header: one slim row so the route finder and map get the space */}
           <header className={`border-b ${highContrast ? 'border-yellow-400 bg-black' : 'border-slate-800 bg-slate-950/90'} backdrop-blur sticky top-0 z-40`}>
-            <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center space-x-3">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-black text-xl shadow-lg ${highContrast ? 'bg-yellow-400 text-black' : 'bg-blue-600 text-white'}`}>
-                  MTA
+            <div className="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+              <div className="flex items-center gap-2.5 min-w-0 basis-0 grow">
+                <div className="flex items-center gap-2.5 shrink-0" title={t('logoJoke')}>
+                <MetroSyncMark className="w-9 h-9 shrink-0 shadow-lg" highContrast={highContrast} />
+                <div className="leading-none shrink-0">
+                  <span className={`block text-base font-black tracking-tight ${highContrast ? 'text-yellow-300' : 'text-white'}`}>Metro Sync</span>
+                  <span className={`block mt-1 text-[10px] font-bold uppercase tracking-[0.2em] ${highContrast ? 'text-yellow-300' : 'text-blue-300'}`}>New York City</span>
                 </div>
-                <div>
-                  <h1 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
-                    NYC Transit Hub Pro
-                    <span className="text-[10px] uppercase tracking-widest px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-mono">
-                      {t('liveUpdates')}
-                    </span>
-                  </h1>
-                  <p className="text-xs opacity-75 text-slate-400">{t('subtitle')}</p>
                 </div>
+                <span aria-hidden="true" className="hidden lg:block h-7 w-px mx-1 bg-slate-700" />
+                <h1 className="sr-only lg:not-sr-only text-lg font-bold tracking-tight text-white truncate">NYC Transit Hub Pro</h1>
               </div>
 
-              {/* View & Accessibility Toggle */}
-              <div className="flex items-center gap-3">
+              <nav className="order-last w-full md:order-none md:w-auto grid grid-cols-2 gap-1 border rounded-xl p-1 border-slate-800 bg-slate-900">
+                <button
+                  onClick={() => setCurrentView('map')}
+                  aria-current={currentView === 'map' ? 'page' : undefined}
+                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition ${
+                    currentView === 'map' ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <Icon name="map" className="w-3.5 h-3.5" />
+                  {t('mapRoutes')}
+                </button>
+
+                <button
+                  onClick={() => setCurrentView('profile')}
+                  aria-current={currentView === 'profile' ? 'page' : undefined}
+                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition ${
+                    currentView === 'profile' ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <Icon name="bookmark" className="w-3.5 h-3.5" />
+                  {t('profileFavorites')} ({savedRoutes.length})
+                </button>
+              </nav>
+
+              {/* Language, contrast and account */}
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <label
+                  title={t('interfaceLanguage')}
+                  className={`relative h-10 flex items-center gap-1 px-2.5 rounded-lg border text-xs font-semibold cursor-pointer ${highContrast ? 'bg-black text-yellow-300 border-yellow-400' : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white'}`}
+                >
+                  <Icon name="languages" className="w-4 h-4" />
+                  <span aria-hidden="true">{LANGUAGE_SHORT[lang] || lang}</span>
+                  <Icon name="chevron-down" className="hidden sm:inline-flex w-3 h-3 opacity-70" />
+                  <select
+                    value={lang}
+                    onChange={(event) => handleQuickLanguage(event.target.value)}
+                    aria-label={t('interfaceLanguage')}
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                  >
+                    {LANGUAGE_OPTIONS.map((option) => (
+                      <option key={option.code} value={option.code} className="bg-slate-900 text-white">{option.label}</option>
+                    ))}
+                  </select>
+                </label>
+
                 <button
                   onClick={() => setHighContrast(!highContrast)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 border transition ${
+                  aria-pressed={highContrast}
+                  aria-label={t('highContrast')}
+                  title={highContrast ? t('standardMode') : t('highContrast')}
+                  className={`w-10 h-10 rounded-lg flex items-center justify-center border transition ${
                     highContrast ? 'bg-yellow-400 text-black border-yellow-300' : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white'
                   }`}
                 >
-                  <Icon name="eye" className="w-3.5 h-3.5" />
-                  {highContrast ? t('standardMode') : t('highContrast')}
+                  <Icon name="contrast" className="w-4 h-4" />
                 </button>
 
-                <nav className="flex items-center space-x-1 border rounded-xl p-1 border-slate-800 bg-slate-900">
-                  <button
-                    onClick={() => setCurrentView('map')}
-                    className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition ${
-                      currentView === 'map' ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    <Icon name="map" className="w-3.5 h-3.5" />
-                    {t('mapRoutes')}
-                  </button>
-
-                  <button
-                    onClick={() => setCurrentView('profile')}
-                    className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition ${
-                      currentView === 'profile' ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    <Icon name="user" className="w-3.5 h-3.5" />
-                    {t('profileFavorites')} ({savedRoutes.length})
-                  </button>
-                </nav>
-
-                {/* Account Controls */}
-                <div className="pl-2 border-l border-slate-800">
-                  {currentUser.isLoggedIn ? (
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-full bg-blue-600/30 border border-blue-500 text-blue-400 flex items-center justify-center text-xs font-bold">
-                        {currentUser.displayName ? currentUser.displayName[0].toUpperCase() : 'U'}
-                      </div>
-                      <div className="hidden sm:block text-left text-[11px]">
-                        <p className="font-bold text-white leading-none">{currentUser.displayName}</p>
-                        <p className="text-slate-400 leading-none text-[10px] mt-0.5">{currentUser.email}</p>
-                      </div>
-                      <button
-                        onClick={handleSignOut}
-                        className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-red-600 text-slate-300 hover:text-white text-xs font-semibold border border-slate-700 transition"
-                      >
-                        {t('signOut')}
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      onClick={() => { setAuthMode('login'); setAuthNotice(''); setIsAuthModalOpen(true); }}
-                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5"
+                {currentUser.isLoggedIn ? (
+                  <div className="flex items-center gap-2">
+                    <div
+                      title={currentUser.email}
+                      className="w-8 h-8 rounded-full bg-blue-600/30 border border-blue-500 text-blue-400 flex items-center justify-center text-xs font-bold"
                     >
-                      <Icon name="log-in" className="w-3.5 h-3.5" />
-                      {t('signInRegister')}
+                      {currentUser.displayName ? currentUser.displayName[0].toUpperCase() : 'U'}
+                    </div>
+                    <button
+                      onClick={handleSignOut}
+                      aria-label={t('signOut')}
+                      title={t('signOut')}
+                      className="h-10 px-2.5 rounded-lg bg-slate-800 hover:bg-red-600 text-slate-300 hover:text-white text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5"
+                    >
+                      <Icon name="log-out" className="w-4 h-4" />
+                      <span className="hidden sm:inline">{t('signOut')}</span>
                     </button>
-                  )}
-                </div>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => { setAuthMode('login'); setAuthNotice(''); setIsAuthModalOpen(true); }}
+                    aria-label={t('signInRegister')}
+                    title={t('signInRegister')}
+                    className="h-10 px-2.5 sm:px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5"
+                  >
+                    <Icon name="log-in" className="w-4 h-4" />
+                    <span className="hidden sm:inline">{t('signInRegister')}</span>
+                  </button>
+                )}
               </div>
             </div>
           </header>
@@ -3375,7 +3503,7 @@
                         distanceMode === 'manual' ? 'Add your trip distances under How we calculate this to see a score.' :
                         transitError || (roadIsCurrent && roadState.status === 'error') ? "We couldn't get the distances for this trip." : transitState && selectedItinerary && !currentItinerary ? 'No carbon estimate for this route yet.' : 'Working out your carbon savings…'}</p>
                       {carbonEstimate.status === 'estimated' && <p>{carbonEstimate.estimatedSavingsKgCO2e > 0 ? "That's like skipping " + phoneCharges(carbonEstimate.estimatedSavingsKgCO2e) + ' phone charges.' : 'Every ride still counts toward your badges.'}</p>}
-                      {lowestCarbonIsDistinct && routeCards.find(r => r.ecoRecommended) && <p className="text-slate-400">Lowest carbon option: {routeCards.find(r => r.ecoRecommended).title.replace('GTFS', 'subway')}.</p>}
+                      {lowestCarbonIsDistinct && routeCards.find(r => r.ecoRecommended) && <p className="text-slate-400">Lowest carbon option: {trainNames(routeCards.find(r => r.ecoRecommended).lines)}.</p>}
                       {ecoUnavailable && <button type="button" className="min-h-[44px] px-4 rounded-lg border border-slate-600 text-blue-300 font-semibold hover:bg-slate-800" onClick={() => {
                         roadClient.clearCache(); setRoadState({ status: 'loading' }); setRoadRetry(n => n + 1);
                         if (transitError) setTransitRetry(n => n + 1);
@@ -3473,11 +3601,11 @@
                         <div className="flex items-start justify-between mb-2">
                           <div>
                             <h3 className="font-bold text-sm text-white flex items-center gap-2">
-                              {opt.id === 0 ? t('fastestRoute') : t('alternativeRoute', { number: opt.id })}
+                              {routeTitle(opt)}
                               {opt.isAda && <span className="text-[10px] text-blue-400 bg-blue-950 px-1.5 py-0.5 rounded border border-blue-800">♿ {t('accessible')}</span>}
                             </h3>
                             <p className="text-xs text-slate-400 mt-0.5">
-                              {opt.duration} {t('mins')} • {t('transferCount', { count: opt.transfers })}
+                              {opt.duration} {t('mins')} · {transferText(opt.transfers)}
                             </p>
                           </div>
                           <div className="flex items-center space-x-1.5">
@@ -3805,6 +3933,7 @@
             )}
 
           </main>
+          <footer className="max-w-7xl mx-auto px-4 pt-2 pb-24 text-xs text-slate-500">{t('disclaimer')}</footer>
         </div>
       );
     }
