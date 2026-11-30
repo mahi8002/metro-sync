@@ -6,10 +6,23 @@ import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createCache } from './services/cacheService.js';
+import { getEntrances } from './services/entranceService.js';
 import { fetchAllSubwayLines, resolveStop } from './services/mtaMultiFeedService.js';
-import { fetchAccessibilityOutages } from './services/mtaExtrasService.js';
+import {
+  equipmentForStations,
+  fetchAccessibilityOutages,
+  getEquipmentIndex,
+} from './services/mtaExtrasService.js';
 import { fetchServiceAlerts } from './services/mtaAlertsService.js';
 import { initStaticStops } from './services/staticMapService.js';
+import {
+  alertsForStations,
+  arrivalsForStation,
+  buildArrivalsIndex,
+  describeEntrances,
+  mergeTransfers,
+} from './services/stationGuideService.js';
+import { getStationIndex } from './services/stationIndexService.js';
 import { getMapData } from './services/mapService.js';
 import {
   getRoutePlannerStats,
@@ -18,6 +31,7 @@ import {
   initRoutePlanner,
   planRoutes,
   serviceDayFor,
+  transfersFrom,
 } from './services/routePlanningService.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -75,20 +89,33 @@ const normalizeLiveTrips = (trips) => {
 };
 
 const loadTrains = async () => {
-  const trips = normalizeLiveTrips(await fetchAllSubwayLines());
+  const allTrips = await fetchAllSubwayLines();
+  const trips = normalizeLiveTrips(allTrips);
   return {
     trainCount: trips.length,
     trains: trips,
     timestamp: new Date().toISOString(),
+    // Used by the station guide only; not part of the live trains response.
+    arrivals: buildArrivalsIndex(allTrips, getStationIndex().parentOf),
   };
 };
 
 const loadAlerts = () => fetchServiceAlerts();
 
+const getTrains = () =>
+  cache.get('trains:live', TRAINS_TTL_MS, loadTrains, { maxStaleMs: TRAINS_MAX_STALE_MS });
+const getOutages = () =>
+  cache.get('accessibility:outages', OUTAGES_TTL_MS, loadOutages, {
+    maxStaleMs: OUTAGES_MAX_STALE_MS,
+  });
+const getAlerts = () =>
+  cache.get('alerts:service', ALERTS_TTL_MS, loadAlerts, { maxStaleMs: ALERTS_MAX_STALE_MS });
+
 const loadOutages = async () => {
-  const { current, upcomingCount } = await fetchAccessibilityOutages();
+  const { current, upcoming, upcomingCount } = await fetchAccessibilityOutages();
   return {
     outages: current,
+    upcoming,
     upcomingCount,
     timestamp: new Date().toISOString(),
   };
@@ -122,15 +149,126 @@ app.get('/api/v1/stations', async (_req, res, next) => {
   }
 });
 
-app.get('/api/v1/trains/live', async (_req, res, next) => {
+// Station guide: alerts, elevators/escalators, transfers, entrances and next
+// trains for one station and its complex. Every block fails on its own with
+// { available: false }, so an unreachable feed is never shown as "no problems".
+const guideBlock = async (load) => {
   try {
-    const result = await cache.get('trains:live', TRAINS_TTL_MS, loadTrains, {
-      maxStaleMs: TRAINS_MAX_STALE_MS,
+    return { available: true, ...(await load()) };
+  } catch (error) {
+    console.warn('[Station guide]', error.message);
+    return { available: false };
+  }
+};
+const freshness = ({ stale, ageSeconds }) => ({ stale, ageSeconds });
+
+app.get('/api/v1/stations/:id/guide', async (req, res, next) => {
+  try {
+    const index = getStationIndex();
+    const directory = new Map((await getStations()).map((station) => [station.id, station]));
+    const id = index.parentOf(req.params.id);
+    const station = directory.get(id);
+    if (!station) {
+      return res.status(404).json({
+        error: 'unknown_station',
+        message: `Unknown station: ${req.params.id}`,
+      });
+    }
+
+    const now = Math.floor(Date.now() / 1000);
+    const complex = index.stationsInComplex(id);
+    const info = index.get(id);
+    const describe = (stationId) => {
+      const member = directory.get(stationId);
+      // Daytime lines as MTA signs them; the route graph also includes reroutes.
+      return { name: member?.name || stationId, lines: index.get(stationId)?.routes || [] };
+    };
+
+    const [alerts, equipment, transfers, arrivals] = await Promise.all([
+      guideBlock(async () => {
+        const result = await getAlerts();
+        return {
+          items: alertsForStations(result.value.alertsByStop, complex, id, now),
+          ...freshness(result),
+        };
+      }),
+      guideBlock(async () => {
+        const [result, list] = await Promise.all([getOutages(), getEquipmentIndex()]);
+        if (list.size === 0) throw new Error('Equipment list is unavailable');
+        return {
+          items: equipmentForStations(complex, list, {
+            current: result.value.outages,
+            upcoming: result.value.upcoming,
+          }),
+          ...freshness(result),
+        };
+      }),
+      guideBlock(async () => ({
+        items: mergeTransfers(
+          (await transfersFrom(id)).map((transfer) => ({ ...transfer, ...describe(transfer.toStationId) })),
+          complex,
+          id,
+          describe,
+          index.complexIdOf
+        ),
+      })),
+      guideBlock(async () => {
+        const result = await getTrains();
+        return {
+          ...arrivalsForStation(
+            result.value.arrivals,
+            id,
+            now,
+            (stopId) => resolveStop(index.parentOf(stopId) || stopId).stopName
+          ),
+          ...freshness(result),
+        };
+      }),
+    ]);
+
+    const entrances = await guideBlock(async () => {
+      const all = getEntrances();
+      if (!all) throw new Error('Entrance data is unavailable');
+      return {
+        items: describeEntrances(all[info.complexId] || [], {
+          station,
+          stepFreeStation: complex.some((stationId) => index.get(stationId).ada >= 1),
+          equipment: equipment.available ? equipment.items : null,
+        }),
+      };
     });
 
     res.set('Cache-Control', 'no-store');
+    return res.json({
+      station: {
+        id,
+        name: station.name,
+        lines: info.routes,
+        complexId: info.complexId,
+        northLabel: info.northLabel,
+        southLabel: info.southLabel,
+      },
+      complex: complex.map((stationId) => ({ id: stationId, ...describe(stationId) })),
+      alerts,
+      equipment,
+      transfers,
+      entrances,
+      arrivals,
+      generatedAt: new Date().toISOString(),
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+app.get('/api/v1/trains/live', async (_req, res, next) => {
+  try {
+    const result = await getTrains();
+    const { arrivals: _arrivals, ...live } = result.value;
+
+    res.set('Cache-Control', 'no-store');
     res.json({
-      ...result.value,
+      ...live,
       cached: result.cached,
       stale: result.stale,
       ageSeconds: result.ageSeconds,
@@ -156,12 +294,11 @@ app.get('/api/v1/map', sendMapData);
 
 app.get('/api/v1/accessibility', async (_req, res, next) => {
   try {
-    const result = await cache.get('accessibility:outages', OUTAGES_TTL_MS, loadOutages, {
-      maxStaleMs: OUTAGES_MAX_STALE_MS,
-    });
+    const result = await getOutages();
+    const { upcoming: _upcoming, ...current } = result.value;
     res.set('Cache-Control', 'public, max-age=30');
     res.json({
-      ...result.value,
+      ...current,
       outageCount: result.value.outages.length,
       cached: result.cached,
       stale: result.stale,
@@ -179,9 +316,7 @@ const getPlanningContext = async () => {
   const context = { blockedStationIds: new Set(), alertsByLine: null, outageDataAvailable: true };
 
   try {
-    const outages = await cache.get('accessibility:outages', OUTAGES_TTL_MS, loadOutages, {
-      maxStaleMs: OUTAGES_MAX_STALE_MS,
-    });
+    const outages = await getOutages();
     for (const outage of outages.value.outages) {
       // A non-redundant elevator outage removes step-free access to the station.
       if (outage.equipmentType === 'Elevator' && outage.stopId && !outage.redundant) {
@@ -193,9 +328,7 @@ const getPlanningContext = async () => {
   }
 
   try {
-    const alerts = await cache.get('alerts:service', ALERTS_TTL_MS, loadAlerts, {
-      maxStaleMs: ALERTS_MAX_STALE_MS,
-    });
+    const alerts = await getAlerts();
     context.alertsByLine = alerts.value.alertsByLine;
   } catch (error) {
     context.alertsByLine = null;

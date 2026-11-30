@@ -77,6 +77,33 @@ counted in `upcomingCount`). Each outage has `stationName`, `lines`,
 `equipmentType`, `equipmentId`, `serving`, `reason`, `outageDate`,
 `estimatedReturn`, `stopId` and `redundant`. Cached for 60 seconds.
 
+## Station Guide
+
+`GET /stations/{id}/guide`
+
+Everything about one station (parent or platform ID) and its station complex.
+Built from the cached feeds above, so it adds no MTA requests of its own.
+
+- `station` (`id`, `name`, `lines`, `complexId`, `northLabel`, `southLabel`) and
+  `complex[]`, its member stations.
+- `alerts.items[]`: stop alerts active now or starting within 24 hours:
+  `status` (`active` or `upcoming`), `type` (MTA's own), `category`, `headline`,
+  `description`, `lines`, `direction` (`N`, `S` or `null` for both),
+  `start`/`end` (Unix seconds) and `stationIds`.
+- `equipment.items[]`: every elevator and escalator of the complex with `down`,
+  `reason`, `estimatedReturn`, `redundant`, `streetLevel` (text heuristic) and
+  `plannedOutages`.
+- `transfers.items[]`: `toStationId`, `name`, `lines`, `sameComplex` and
+  `minTransferSeconds` (`null` when MTA publishes no time).
+- `entrances.items[]`: coordinates, `type`, `entryAllowed`, `exitAllowed`, `side`
+  (compass side of the station) and `stepFree` (`yes`, `check` or `no`).
+  Static data from `npm run build:entrances`; it has no street names.
+- `arrivals.N` / `arrivals.S`: the next three trains with `route`, `time`,
+  `inSeconds` and `headsign` (terminal of that trip).
+
+Each block has `available`. When a feed is down only that block becomes
+`{ "available": false }`. Live blocks also carry `stale` and `ageSeconds`.
+
 ## Error Responses
 
 - `400`: missing route parameters.

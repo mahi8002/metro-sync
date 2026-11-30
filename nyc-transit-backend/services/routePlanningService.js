@@ -221,10 +221,17 @@ const buildExpandedGraph = async (rawGraph) => {
   }
 
   let transferEdgeCount = 0;
+  const transfers = new Map();
   await readCsv(TRANSFERS_FILE, (row) => {
     const from = row.from_stop_id;
     const to = row.to_stop_id;
     if (!stations.has(from) || !stations.has(to) || from === to) return;
+
+    if (!transfers.has(from)) transfers.set(from, []);
+    transfers.get(from).push({
+      to,
+      seconds: row.min_transfer_time ? Number(row.min_transfer_time) : null,
+    });
 
     const time = Math.max(
       60,
@@ -269,6 +276,7 @@ const buildExpandedGraph = async (rawGraph) => {
     stations,
     stationDirectory,
     stationLines,
+    transfers,
     stats: {
       rawNodes: Object.keys(rawGraph).length,
       platformNodes: trainNodes.size,
@@ -579,6 +587,18 @@ const buildRouteOption = (state, path, index, origin, destination) => {
 export async function getStations() {
   const state = await getState();
   return state.stationDirectory;
+}
+
+// Transfers published in transfers.txt from one station to other stations.
+// minTransferSeconds is MTA's minimum transfer time (0 is a published value).
+export async function transfersFrom(stationId) {
+  const state = await getState();
+  return (state.transfers.get(stationId) || []).map(({ to, seconds }) => ({
+    toStationId: to,
+    name: state.stations.get(to).name,
+    lines: state.stationLines.get(to) || [],
+    minTransferSeconds: seconds,
+  }));
 }
 
 export async function getRoutePlannerStats() {

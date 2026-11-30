@@ -6,10 +6,11 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "check": "node scripts/validateFrontend.cjs && node --check server.js && node --check services/routePlanningService.js && node --check services/mapService.js && node --check services/cacheService.js && node --check services/mtaAlertsService.js && node --check services/mtaExtrasService.js && npm test",
+    "check": "node scripts/validateFrontend.cjs && node --check server.js && node --check services/routePlanningService.js && node --check services/mapService.js && node --check services/cacheService.js && node --check services/mtaAlertsService.js && node --check services/mtaExtrasService.js && node --check services/stationIndexService.js && node --check services/entranceService.js && node --check services/stationGuideService.js && npm test",
     "fetch:static": "node scripts/fetchStaticData.mjs",
     "build:transit": "node scripts/buildTransitData.mjs",
     "build:ada": "node scripts/fetchAccessibilityData.mjs",
+    "build:entrances": "node scripts/fetchEntrances.mjs",
     "build:map": "node scripts/buildMapData.mjs",
     "test": "node --test \"tests/*.test.*\""
   },

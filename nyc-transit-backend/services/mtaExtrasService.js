@@ -10,7 +10,7 @@ let equipmentCache = null; // { map: Map(equipmentId -> record), loadedAt }
 
 // Equipment list: maps an equipment id (e.g. EL124) to the GTFS station it
 // serves and whether another elevator gives the same access (redundant).
-async function getEquipmentIndex() {
+export async function getEquipmentIndex() {
   if (equipmentCache && Date.now() - equipmentCache.loadedAt < EQUIPMENT_TTL_MS) {
     return equipmentCache.map;
   }
@@ -24,6 +24,43 @@ async function getEquipmentIndex() {
     console.warn('[Equipment Warning] Could not fetch equipment list:', err.message);
     return equipmentCache?.map || new Map();
   }
+}
+
+// Complexes list several stations in one field, e.g. "127/725//902".
+export const equipmentStationIds = (item) =>
+  String(item?.elevatorsgtfsstopid || '').split(/[/;,\s]+/).filter(Boolean);
+
+// Every elevator/escalator serving one of the given stations, with its current
+// state: the equipment list left-joined with the outages (both by equipment id).
+// `isactive` in the equipment list is deliberately not used as a fault flag: most
+// broken equipment still has isactive = "Y".
+export function equipmentForStations(stationIds, equipment, { current, upcoming }) {
+  const wanted = new Set(stationIds);
+  const outageById = new Map(current.map((outage) => [outage.equipmentId, outage]));
+  const items = [];
+  for (const item of equipment.values()) {
+    if (!equipmentStationIds(item).some((id) => wanted.has(id))) continue;
+    const outage = outageById.get(item.equipmentno) || null;
+    const text = `${item.serving || ''} ${item.shortdescription || ''}`;
+    items.push({
+      id: item.equipmentno,
+      type: item.equipmenttype === 'EL' ? 'Elevator' : 'Escalator',
+      serving: item.serving || item.shortdescription || '',
+      lines: String(item.linesservedbyelevator || '').split('/').filter(Boolean),
+      down: Boolean(outage),
+      reason: outage?.reason || null,
+      estimatedReturn: outage?.estimatedReturn || null,
+      redundant: Number(item.redundant) === 1,
+      // Approximation: the feeds have no key linking elevators to entrances.
+      streetLevel: /street|sidewalk|corner/i.test(text),
+      plannedOutages: upcoming
+        .filter((planned) => planned.equipmentId === item.equipmentno)
+        .map(({ outageDate, estimatedReturn, reason }) => ({ outageDate, estimatedReturn, reason })),
+    });
+  }
+  const rank = (item) =>
+    (item.down ? (item.redundant ? 1 : 0) : 2) * 2 + (item.type === 'Elevator' ? 0 : 1);
+  return items.sort((a, b) => rank(a) - rank(b) || a.id.localeCompare(b.id));
 }
 
 // Current and upcoming elevator/escalator outages.
@@ -58,6 +95,7 @@ export async function fetchAccessibilityOutages() {
 
   return {
     current: all.filter((outage) => !outage.isUpcoming),
+    upcoming: all.filter((outage) => outage.isUpcoming),
     upcomingCount: all.filter((outage) => outage.isUpcoming).length,
   };
 }
