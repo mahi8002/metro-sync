@@ -25,9 +25,9 @@ Browser storage differs by browser, hostname and port. Do not clear it.
 
 Old records and carbon snapshots remain unchanged. Old short station IDs are
 recognized when restoring station selections and favorites. A completed legacy
-active journey is not restarted. New journeys use Start Journey, Complete Journey
-and Cancel Journey from main. The estimate for the clicked route is captured at
-Start Journey and saved on completion; later searches cannot change it. A journey
+active journey is not restarted. New journeys use Start trip, End trip
+and Cancel from main. The estimate for the clicked route is captured at
+Start trip and saved on completion; later searches cannot change it. A journey
 started before distances are available can still earn badges without an estimate.
 
 ## Updated smoke-test flow
