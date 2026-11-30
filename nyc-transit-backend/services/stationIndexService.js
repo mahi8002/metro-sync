@@ -35,6 +35,15 @@ export function createStationIndex(stations) {
 
 let cached = null;
 export function getStationIndex() {
-  cached ??= createStationIndex(JSON.parse(fs.readFileSync(FILE, 'utf8')).stations);
+  if (!cached) {
+    let stations = {};
+    try {
+      stations = JSON.parse(fs.readFileSync(FILE, 'utf8')).stations;
+    } catch (error) {
+      // Live trains, alerts and routing must keep working without this file.
+      console.warn('[Station index] data/ada_stations.json is not available:', error.message);
+    }
+    cached = createStationIndex(stations);
+  }
   return cached;
 }

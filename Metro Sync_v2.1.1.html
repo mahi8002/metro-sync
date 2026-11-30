@@ -2192,12 +2192,12 @@
 
     const GuideSection = ({ title, block, t, children }) => (
       <section className="space-y-1.5">
-        <h4 className="text-[11px] font-bold text-slate-300">{title}</h4>
+        <h4 className="text-xs font-bold text-slate-300">{title}</h4>
         {!block?.available
-          ? <p className="text-[11px] text-amber-300">{t('guideUnavailable')}</p>
+          ? <p className="text-xs text-amber-300">{t('guideUnavailable')}</p>
           : children}
         {block?.available && block.ageSeconds > 300 && (
-          <p className="text-[10px] text-amber-300">{t('guideStale', { minutes: Math.round(block.ageSeconds / 60) })}</p>
+          <p className="text-xs text-amber-300">{t('guideStale', { minutes: Math.round(block.ageSeconds / 60) })}</p>
         )}
       </section>
     );
@@ -2231,21 +2231,21 @@
       }, [data, accessibleOnly, location]);
 
       return (
-        <div className="rounded-xl border border-slate-800 bg-slate-950/60">
+        <div className="rounded-xl border border-slate-800 bg-slate-950/60 max-w-[calc(100vw-2rem)] break-words">
           <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-controls={panelId}
             className="w-full min-h-[44px] px-3 py-2 flex items-center gap-2 text-left text-xs">
-            <span className="text-[10px] font-bold uppercase text-blue-300 shrink-0">{t('guideRole_' + role)}</span>
+            <span className="text-xs font-bold uppercase text-blue-300 shrink-0">{t('guideRole_' + role)}</span>
             <span className="font-bold text-white flex-1">{name}</span>
             {activeAlerts.length > 0 && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-red-950 border border-red-800 text-red-200">{t('guideAlertCount', { count: activeAlerts.length })}</span>
+              <span className="text-xs px-1.5 py-0.5 rounded bg-red-950 border border-red-800 text-red-200">{t('guideAlertCount', { count: activeAlerts.length })}</span>
             )}
             {down.length > 0 && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-950 border border-amber-800 text-amber-200">{t('guideOutCount', { count: down.length })}</span>
+              <span className="text-xs px-1.5 py-0.5 rounded bg-amber-950 border border-amber-800 text-amber-200">{t('guideOutCount', { count: down.length })}</span>
             )}
             <Icon name={open ? 'chevron-up' : 'chevron-down'} className="w-3.5 h-3.5" />
           </button>
           {open && (
-            <div id={panelId} className="px-3 pb-3 space-y-4 text-[11px] text-slate-300">
+            <div id={panelId} className="px-3 pb-3 space-y-4 text-xs text-slate-300">
               {!data && <p className={guide?.error ? 'text-amber-300' : 'text-slate-400'}>{guide?.error ? t('guideUnavailable') : t('guideLoading')}</p>}
               {data && guide.error && <p className="text-amber-300">{t('guideStale', { minutes: Math.max(1, Math.round((Date.now() - guide.loadedAt) / 60000)) })}</p>}
               {data && (<>
@@ -2255,7 +2255,7 @@
                     <div key={alert.id} className={'p-2 rounded-lg border ' + (alert.status === 'active' && ['suspended', 'skipped'].includes(alert.category) ? 'border-red-800 bg-red-950/30' : 'border-amber-800/70 bg-amber-950/20')}>
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="font-bold text-white">{t(alert.status === 'active' ? 'guideActive' : 'guideUpcoming')}</span>
-                        {alert.lines.map((line) => <LineBadge key={line} line={line} size="w-4 h-4 text-[9px]" />)}
+                        {alert.lines.map((line) => <LineBadge key={line} line={line} />)}
                         {alert.type && <span className="text-slate-400">{alert.type}</span>}
                       </div>
                       <p className="mt-1 text-slate-100">{alert.headline}</p>
@@ -2267,7 +2267,7 @@
                         ].filter(Boolean).join(' · ')}
                       </p>
                       {alert.description && (
-                        <details><summary className="cursor-pointer text-blue-300">{t('guideMore')}</summary><p className="whitespace-pre-line mt-1">{alert.description}</p></details>
+                        <details><summary className="cursor-pointer text-blue-300 py-3.5">{t('guideMore')}</summary><p className="whitespace-pre-line mt-1">{alert.description}</p></details>
                       )}
                     </div>
                   ))}
@@ -2282,7 +2282,7 @@
                         const minutes = Math.floor((train.time * 1000 - Date.now()) / 60000);
                         return (
                           <p key={i} className="flex items-center gap-1.5 py-0.5">
-                            <LineBadge line={String(train.route).replace(/X$/, '').replace(/^(FS|GS|H)$/, 'S').replace(/^SI$/, 'SIR')} size="w-4 h-4 text-[9px]" />
+                            <LineBadge line={String(train.route).replace(/X$/, '').replace(/^(FS|GS|H)$/, 'S').replace(/^SI$/, 'SIR')} />
                             <span className="flex-1">{t('guideToward', { station: train.headsign })}</span>
                             <span className="font-bold text-white">{minutes < 1 ? t('guideDue') : minutes + ' ' + t('mins')}</span>
                           </p>
@@ -2305,7 +2305,7 @@
                     </div>
                   ))}
                   {working.length > 0 && (
-                    <details><summary className="cursor-pointer text-blue-300">{t('guideShowWorking')} ({working.length})</summary>
+                    <details><summary className="cursor-pointer text-blue-300 py-3.5">{t('guideShowWorking')} ({working.length})</summary>
                       <ul className="mt-1 space-y-1">
                         {working.map((item) => (
                           <li key={item.id}>
@@ -2324,7 +2324,7 @@
                   {data.transfers.items?.length === 0 && <p className="text-slate-400">{t('guideNoTransfers')}</p>}
                   {data.transfers.items?.map((transfer) => (
                     <p key={transfer.toStationId} className="flex flex-wrap items-center gap-1.5">
-                      {transfer.lines.map((line) => <LineBadge key={line} line={line} size="w-4 h-4 text-[9px]" />)}
+                      {transfer.lines.map((line) => <LineBadge key={line} line={line} />)}
                       <span className="flex-1">{transfer.name}</span>
                       <span className="text-slate-400">
                         {transfer.minTransferSeconds == null ? t('guideTransferUnknown')
@@ -2334,25 +2334,25 @@
                       </span>
                     </p>
                   ))}
-                  {data.transfers.items?.length > 0 && <p className="text-[10px] text-slate-500">{t('guideTransferNote')}</p>}
+                  {data.transfers.items?.length > 0 && <p className="text-xs text-slate-400">{t('guideTransferNote')}</p>}
                 </GuideSection>
 
                 <GuideSection title={t('guideEntrances')} block={data.entrances} t={t}>
-                  {!location && <button type="button" onClick={onUseLocation} className="text-blue-300 hover:underline">{t('guideUseLocation')}</button>}
+                  {!location && <button type="button" onClick={onUseLocation} className="min-h-[44px] text-blue-300 hover:underline">{t('guideUseLocation')}</button>}
                   {locationFailed && <p className="text-amber-300">{t('guideLocationFailed')}</p>}
                   {entrances.length === 0 && <p className="text-slate-400">{t(accessibleOnly && data.entrances.items?.length ? 'guideNoStepFree' : 'guideNoEntrances')}</p>}
                   {(showAllEntrances ? entrances : entrances.slice(0, 5)).map((entrance, i) => (
-                    <button key={i} type="button" onClick={() => onFocusEntrance(entrance)} className="w-full text-left flex flex-wrap items-center gap-1.5 hover:bg-slate-900 rounded">
+                    <button key={i} type="button" onClick={() => onFocusEntrance(entrance)} className="w-full min-h-[44px] text-left flex flex-wrap items-center gap-1.5 hover:bg-slate-900 rounded">
                       <span className="flex-1">
                         {guideTypeLabel(entrance.type, t)} · {t('guideSide_' + entrance.side)}{entrance.distance != null && ' · ' + formatWalkDistance(entrance.distance)}
                       </span>
-                      {guideEntranceFlags(entrance, t).map((flag) => <span key={flag} className="text-[10px] px-1 rounded border border-slate-600 text-slate-300">{flag}</span>)}
+                      {guideEntranceFlags(entrance, t).map((flag) => <span key={flag} className="text-xs px-1 rounded border border-slate-600 text-slate-300">{flag}</span>)}
                     </button>
                   ))}
                   {!showAllEntrances && entrances.length > 5 && (
-                    <button type="button" onClick={() => setShowAllEntrances(true)} className="text-blue-300 hover:underline">{t('guideShowAll', { count: entrances.length })}</button>
+                    <button type="button" onClick={() => setShowAllEntrances(true)} className="min-h-[44px] text-blue-300 hover:underline">{t('guideShowAll', { count: entrances.length })}</button>
                   )}
-                  <p className="text-[10px] text-slate-500">{t('guideEntranceNote')}</p>
+                  <p className="text-xs text-slate-400">{t('guideEntranceNote')}</p>
                 </GuideSection>
               </>)}
             </div>
@@ -4382,6 +4382,17 @@
                     ))}
                   </div>
 
+                    {/* Eco entry point: one small icon under the routes, shown only once routes are listed. No text, so it never competes with navigation. */}
+                    {routeCards.length > 0 && origin !== destination && (
+                      <button type="button" onClick={openEcoSheet} aria-haspopup="dialog"
+                        aria-label={selectedEcoScore ? 'Eco score ' + Math.round(selectedEcoScore.value) + ': ' + carbonSentence(carbonEstimate.estimatedSavingsKgCO2e, units) + '. Show details' : 'Eco score details'}
+                        title="Eco score"
+                        className="ml-1 min-w-[44px] min-h-[44px] px-2 inline-flex items-center justify-center gap-1 rounded-full text-slate-400 hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400">
+                        <span aria-hidden="true" className="text-base leading-none">🌱</span>
+                        <span aria-hidden="true" className="w-4 h-4 rounded-full border border-slate-600 text-[10px] font-bold leading-[14px] text-center text-blue-300">i</span>
+                      </button>
+                    )}
+
                     {visibleGuides.length > 0 && (
                       <section className="space-y-2" aria-label={t('guideTitle')}>
                         <h3 className="text-xs font-bold text-slate-300">{t('guideTitle')}</h3>
@@ -4401,17 +4412,6 @@
                           />
                         ))}
                       </section>
-                    )}
-
-                    {/* Eco entry point: one small icon under the routes, shown only once routes are listed. No text, so it never competes with navigation. */}
-                    {routeCards.length > 0 && origin !== destination && (
-                      <button type="button" onClick={openEcoSheet} aria-haspopup="dialog"
-                        aria-label={selectedEcoScore ? 'Eco score ' + Math.round(selectedEcoScore.value) + ': ' + carbonSentence(carbonEstimate.estimatedSavingsKgCO2e, units) + '. Show details' : 'Eco score details'}
-                        title="Eco score"
-                        className="ml-1 min-w-[44px] min-h-[44px] px-2 inline-flex items-center justify-center gap-1 rounded-full text-slate-400 hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400">
-                        <span aria-hidden="true" className="text-base leading-none">🌱</span>
-                        <span aria-hidden="true" className="w-4 h-4 rounded-full border border-slate-600 text-[10px] font-bold leading-[14px] text-center text-blue-300">i</span>
-                      </button>
                     )}
 
                   {/* Places Near Destination */}
